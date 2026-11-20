@@ -400,8 +400,9 @@ to generated builds; its content hash is recorded in `.postgamma-configure.json`
 
 ## Python wheel
 
-The first release provides platform-specific CPython wheels and no source
-distribution. Install the wheel matching the Python interpreter and platform:
+The published 0.1.0a1 CPython wheels embed PostgreSQL 19beta3. For
+PostgreSQL 19.0, [build a wheel from source](#build-a-wheel-from-source).
+To install the published wheel matching your interpreter and platform, run
 
 ```bash
 python -m pip install "postgamma=={{ POSTGAMMA_VERSION }}"
@@ -437,15 +438,17 @@ It does not require an installed PostgreSQL server or a separate
 
 ### Build a wheel from source
 
-After `make python-doctor` succeeds, run the product target:
+From the `PGM_19_STABLE` checkout, after `make python-doctor` succeeds, run
 
 ```bash
 make python-build JOBS=8
+python -m pip install --force-reinstall ./build/python-product/wheel/postgamma-*.whl
 ```
 
-The wheel is written below `build/python-product/wheel/`. A developer build is
-valid for testing on its build host; it does not automatically inherit the
-release wheel's `manylinux_2_17` compatibility claim.
+The explicit wheel path and `--force-reinstall` select the local build even
+if the published alpha with the same product version is already installed.
+Test this wheel on its build host. The published release has a separate
+`manylinux_2_17` compatibility gate.
 
 ## Static C SDK
 

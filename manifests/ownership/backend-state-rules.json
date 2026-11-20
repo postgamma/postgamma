@@ -188,6 +188,11 @@
       "condition": "Present in PostgreSQL 19; removed or made automatic by PostgreSQL 20 source changes."
     },
     {
+      "id": "internal:src/backend/port/posix_sema.c:src/backend/port/posix_sema.c::nextSemKey",
+      "availability": "conditional",
+      "condition": "USE_NAMED_POSIX_SEMAPHORES"
+    },
+    {
       "id": "internal:src/backend/postmaster/checkpointer.c:src/backend/postmaster/checkpointer.c::CheckpointerShmem",
       "owner": "instance",
       "rationale": "shared-memory checkpoint state is common to every role in one PostgreSQL instance"

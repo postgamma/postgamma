@@ -5,7 +5,7 @@
   "accessor": "postgamma_contrib_role_state_address",
   "upstream": {
     "repository": "https://github.com/postgres/postgres",
-    "commit": "86ed13547589d8401b3b1e1ec2873903b287cb80",
+    "commit": "5c839a2a08b9b87a349be97371fac6c5a2873b10",
     "version": "1.8"
   },
   "decisions": []

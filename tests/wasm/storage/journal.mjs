@@ -130,11 +130,21 @@ const hooks = point => ({point, partial: async () => {throw new Error('interrupt
 {
   const files = new Directory();
   const metadata = await Journal.open(files);
+  await files.getFileHandle('file-999', {create: true});
   await files.getFileHandle('file-2', {create: true});
-  await create(metadata, 'data', 1, 1); metadata.close();
+  await create(metadata, 'data', 1, 1);
+  await files.getFileHandle('file-3', {create: true});
+  await create(metadata, 'other', 1, 1); metadata.close();
   files.getDirectoryHandle = async () => files;
   files.removeEntry = async name => files.files.delete(name);
-  await files.getFileHandle('file-999', {create: true});
+  // Model browser pages fetched from the current directory, not a snapshot.
+  files.entries = async function* () {
+    for (let offset = 0;; offset += 2) {
+      const page = [...this.files.entries()].slice(offset, offset + 2);
+      if (!page.length) return;
+      yield* page;
+    }
+  };
   const getFile = files.getFileHandle.bind(files);
   files.getFileHandle = async (name, options) => {
     assert(!name.startsWith('file-'), 'Mount uses the enumerated handles without duplicate file IPC');
@@ -146,6 +156,8 @@ const hooks = point => ({point, partial: async () => {throw new Error('interrupt
     const mounted = new Store();
     await mounted.mount('database', '');
     assert.equal(mounted.metrics.collectedOrphans, 1);
+    assert.equal(mounted.files.size, 2, 'Orphan cleanup must not skip later directory pages');
+    assert(!files.files.has('file-999'), 'Orphan cleanup still completes');
     const request = {id: 2, parent: 1, name: '', data: new Uint8Array([1, 2, 3]), offset: 0, mode: 384};
     await mounted.call(StorageOp.flush, request);
     assert.equal(mounted.metrics.physicalFlushes, 1, 'Unknown recovered contents need a real flush');

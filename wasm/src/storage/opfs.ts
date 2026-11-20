@@ -71,10 +71,12 @@ export class Store {
       this.journalMetrics();
       // Directory enumeration already supplies the file handles. Avoid a
       // second browser lookup per published file during every reopen.
+      // Deleting entries during iteration can shift a browser's directory pages.
+      const orphans: string[] = [];
       for await (const [entry, handle] of this.root.entries()) {
         if (!/^file-[0-9]+$/.test(entry)) continue;
         const id = Number(entry.slice(5)), node = this.namespace.nodes.get(id);
-        if (!node) {await this.root.removeEntry(entry); this.metrics.collectedOrphans++;}
+        if (!node) orphans.push(entry);
         else if (node.kind === 1 && entry === 'file-' + id) {
           if (typeof (handle as StorageFile)?.createSyncAccessHandle !== 'function')
             throw error('TypeMismatchError', 'Data object is not a file: ' + entry);
@@ -84,6 +86,7 @@ export class Store {
       // A published namespace must never silently create a missing data object.
       for (const node of this.namespace.nodes.values()) if (node.kind === 1 && !this.files.has(node.id))
         throw error('NotFoundError', 'Missing data object: file-' + node.id);
+      for (const entry of orphans) {await this.root.removeEntry(entry); this.metrics.collectedOrphans++;}
       if (testChannel) {
         this.channel = new BroadcastChannel(testChannel);
         this.channel.onmessage = ({data}) => {
@@ -314,6 +317,10 @@ export class Store {
       else this.metrics.cleanFlushes++;
       this.metrics.flushes++;
       gate = this.point('flush-after', id); if (gate) await gate;
+      return 0;
+    }
+    if (op === StorageOp.read && offset >= (this.sizes.get(id) ?? Infinity)) {
+      this.metrics.reads++;
       return 0;
     }
     const h = await this.handle(id);

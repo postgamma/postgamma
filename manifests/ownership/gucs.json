@@ -70,6 +70,7 @@
     "commit_delay": "session",
     "commit_siblings": "session",
     "commit_timestamp_buffers": "instance",
+    "composite_type_mismatch": "session",
     "compute_query_id": "session",
     "config_file": "instance",
     "constraint_exclusion": "session",

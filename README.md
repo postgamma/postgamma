@@ -10,13 +10,13 @@
 
 </div>
 
-PostGamma brings PostgreSQL 19 to applications and agents through embedded
-Python and C APIs, a standalone threaded server, and a browser WebAssembly
-preview.
+PostGamma source builds support PostgreSQL 19.0 in embedded Python and C
+applications, the standalone threaded server, and the browser WebAssembly
+preview. See the [PostgreSQL 19.0 announcement](docs/blog/posts/06-postgresql-19-0-support.md).
 
 | Mode | How you use it | Availability |
 | --- | --- | --- |
-| Embedded | Open a local cluster through Python or C, inside your application process | [Alpha candidate](docs/downloads.md) |
+| Embedded | Open a local cluster through Python or C, inside your application process | [Published alpha and source builds](docs/downloads.md) |
 | Server | Connect with psql or a PostgreSQL driver to a threaded server | [Source build](docs/server/quickstart.md) |
 | Browser | Run SQL locally through WebAssembly and Workers | [Browser preview](docs/getting-started/browser.md) |
 
@@ -41,7 +41,8 @@ using it with data that cannot be recreated. The threaded server has a separate
 
 ## Python quickstart
 
-Install this alpha explicitly from PyPI:
+The published PyPI wheel below embeds PostgreSQL 19beta3. For PostgreSQL 19.0,
+[build the wheel from source](docs/getting-started/installation.md#build-a-wheel-from-source).
 
 ```bash
 python -m pip install "postgamma==0.1.0a1"
@@ -713,7 +714,7 @@ Every run includes shared runtime regression. The Browser kernel workflow uses
 these debug gates for relevant pull requests and adds ABI, wait/notify and
 longjmp probes for platform or SDK changes. Use
 `make wasm-ci WASM_PLATFORM_CHECKS=1 JOBS=2` to include those probes locally.
-Relevant pushes to `main` or `feature/wasm`, and manual dispatch, run
+Relevant pushes to `main` or `PGM_19_STABLE`, and manual dispatch, run
 `make wasm-release JOBS=2`. Shared kernel changes select native regression
 separately.
 

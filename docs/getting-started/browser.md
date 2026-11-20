@@ -1,9 +1,10 @@
 # Browser preview
 
-The browser package runs the PostgreSQL kernel in Workers, with four independent
-SQL sessions and static pgvector, pg_trgm and hstore. Debug and optimized release
-wasm32 packages with pthreads have passed in Chromium, Firefox and Linux WebKit. This package is
-a source-built preview; an npm registry release has not been published.
+The browser preview builds PostgreSQL 19.0 from source and runs it in Workers,
+with four independent SQL sessions and static pgvector, pg_trgm and hstore.
+The optimized Wasm package passed both ephemeral and OPFS storage tests in
+Chromium, Firefox and Linux WebKit. The package is available from a source
+build, with npm publication pending.
 See the [browser preview release notes](../releases/wasm-0.1.0-alpha.1.md)
 for the accepted scope, data compatibility and release gates.
 
@@ -389,8 +390,11 @@ setup. This runs the same complete SQL, vector, recovery and browser gates with
 BroadcastChannel and synchronous file access handles in addition to the page's
 isolation headers.
 
-Measured on Linux x86-64 on 2026-09-13, with Playwright 1.63.0 and the
-`0.1.0-alpha.1` release package (`-O2`) built from PostgreSQL 19beta3 and pgvector 0.8.6:
+### PostgreSQL 19beta3 benchmark
+
+The timings and archive sizes below were measured on Linux x86-64 on
+2026-09-13 with Playwright 1.63.0. That `0.1.0-alpha.1` package used
+PostgreSQL 19beta3, pgvector 0.8.6 and `-O2`.
 
 | Engine | Ephemeral package profile | OPFS package profile |
 | --- | --- | --- |

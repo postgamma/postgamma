@@ -74,7 +74,8 @@ if (values.describe) {
       const started = performance.now();
       if (new URL(values.url).searchParams.get('scenario') === 'logical') {
         report.logicalPhaseTimeoutMs = 90000;
-        for (const phase of ['interop', 'snapshot', 'cancellation', 'repetition', 'restore-errors', 'restore', 'restore-repetition', 'closed']) {
+        for (const phase of ['interop', 'snapshot', 'cancellation', 'repetition',
+          'restore-target-open', 'restore-errors', 'restore', 'restore-repetition', 'closed']) {
           report.awaitingPhase = phase;
           await page.waitForFunction(name => window.probeResult !== null ||
             (window.probeEvents || []).some(event => event.kind === 'logical-phase' && event.phase === name),

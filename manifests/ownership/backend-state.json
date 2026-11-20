@@ -58,11 +58,6 @@
       "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
     },
     {
-      "id": "external:BackendWritebackContext",
-      "owner": "role",
-      "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
-    },
-    {
       "id": "external:BackgroundWorkerList",
       "owner": "role",
       "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
@@ -1514,6 +1509,11 @@
       "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
     },
     {
+      "id": "external:binary_upgrade_next_attribute_versions",
+      "owner": "role",
+      "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
+    },
+    {
       "id": "external:binary_upgrade_next_heap_pg_class_oid",
       "owner": "role",
       "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
@@ -1656,6 +1656,11 @@
       "rationale": "owned by the exhaustive built-in GUC state pipeline"
     },
     {
+      "id": "external:composite_type_mismatch",
+      "owner": "managed_guc",
+      "rationale": "owned by the exhaustive built-in GUC state pipeline"
+    },
+    {
       "id": "external:compute_query_id",
       "owner": "managed_guc",
       "rationale": "owned by the exhaustive built-in GUC state pipeline"
@@ -1717,11 +1722,6 @@
     },
     {
       "id": "external:cursor_tuple_fraction",
-      "owner": "managed_guc",
-      "rationale": "owned by the exhaustive built-in GUC state pipeline"
-    },
-    {
-      "id": "external:data_checksums",
       "owner": "managed_guc",
       "rationale": "owned by the exhaustive built-in GUC state pipeline"
     },
@@ -4522,6 +4522,11 @@
       "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
     },
     {
+      "id": "function_static:src/test/modules/test_custom_types/test_custom_types.c:src/test/modules/test_custom_types/test_custom_types.c:int_custom_typanalyze_false_second:ncalls",
+      "owner": "role",
+      "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
+    },
+    {
       "id": "function_static:src/timezone/localtime.c:src/timezone/localtime.c:gmtsub:gmtptr",
       "owner": "role",
       "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
@@ -4873,6 +4878,11 @@
     },
     {
       "id": "internal:contrib/pg_plan_advice/pgpa_planner.c:contrib/pg_plan_advice/pgpa_planner.c::prev_planner_shutdown",
+      "owner": "role",
+      "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
+    },
+    {
+      "id": "internal:contrib/pg_plan_advice/pgpa_planner.c:contrib/pg_plan_advice/pgpa_planner.c::prev_set_rel_pathlist",
       "owner": "role",
       "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
     },
@@ -5374,11 +5384,6 @@
       "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
     },
     {
-      "id": "internal:src/backend/access/transam/xlog.c:src/backend/access/transam/xlog.c::LocalDataChecksumState",
-      "owner": "role",
-      "rationale": "confirmed role-local by the reviewed threaded PostgreSQL oracle"
-    },
-    {
       "id": "internal:src/backend/access/transam/xlog.c:src/backend/access/transam/xlog.c::LocalMinRecoveryPoint",
       "owner": "role",
       "rationale": "confirmed role-local by the reviewed threaded PostgreSQL oracle"
@@ -5469,6 +5474,11 @@
       "id": "internal:src/backend/access/transam/xlog.c:src/backend/access/transam/xlog.c::openLogTLI",
       "owner": "role",
       "rationale": "confirmed role-local by the reviewed threaded PostgreSQL oracle"
+    },
+    {
+      "id": "internal:src/backend/access/transam/xlog.c:src/backend/access/transam/xlog.c::primaryFlushWakeupPending",
+      "owner": "role",
+      "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
     },
     {
       "id": "internal:src/backend/access/transam/xlog.c:src/backend/access/transam/xlog.c::sessionBackupState",
@@ -6126,11 +6136,6 @@
       "rationale": "confirmed role-local by the reviewed threaded PostgreSQL oracle"
     },
     {
-      "id": "internal:src/backend/commands/repack_worker.c:src/backend/commands/repack_worker.c::worker_dsm_segment",
-      "owner": "role",
-      "rationale": "confirmed role-local by the reviewed threaded PostgreSQL oracle"
-    },
-    {
       "id": "internal:src/backend/commands/seclabel.c:src/backend/commands/seclabel.c::label_provider_list",
       "owner": "role",
       "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
@@ -6440,7 +6445,9 @@
     {
       "id": "internal:src/backend/port/posix_sema.c:src/backend/port/posix_sema.c::nextSemKey",
       "owner": "role",
-      "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
+      "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists",
+      "availability": "conditional",
+      "condition": "USE_NAMED_POSIX_SEMAPHORES"
     },
     {
       "id": "internal:src/backend/port/posix_sema.c:src/backend/port/posix_sema.c::numSems",
@@ -6584,31 +6591,6 @@
     },
     {
       "id": "internal:src/backend/postmaster/checkpointer.c:src/backend/postmaster/checkpointer.c::last_xlog_switch_time",
-      "owner": "role",
-      "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
-    },
-    {
-      "id": "internal:src/backend/postmaster/datachecksum_state.c:src/backend/postmaster/datachecksum_state.c::DataChecksumState",
-      "owner": "role",
-      "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
-    },
-    {
-      "id": "internal:src/backend/postmaster/datachecksum_state.c:src/backend/postmaster/datachecksum_state.c::abort_requested",
-      "owner": "role",
-      "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
-    },
-    {
-      "id": "internal:src/backend/postmaster/datachecksum_state.c:src/backend/postmaster/datachecksum_state.c::launcher_running",
-      "owner": "role",
-      "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
-    },
-    {
-      "id": "internal:src/backend/postmaster/datachecksum_state.c:src/backend/postmaster/datachecksum_state.c::operation",
-      "owner": "role",
-      "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
-    },
-    {
-      "id": "internal:src/backend/postmaster/datachecksum_state.c:src/backend/postmaster/datachecksum_state.c::worker_invocation",
       "owner": "role",
       "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
     },
@@ -7412,6 +7394,11 @@
     },
     {
       "id": "internal:src/backend/storage/buffer/buf_table.c:src/backend/storage/buffer/buf_table.c::SharedBufHash",
+      "owner": "role",
+      "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
+    },
+    {
+      "id": "internal:src/backend/storage/buffer/bufmgr.c:src/backend/storage/buffer/bufmgr.c::BackendWritebackContext",
       "owner": "role",
       "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
     },
@@ -8642,19 +8629,29 @@
       "rationale": "confirmed role-local by the reviewed threaded PostgreSQL oracle"
     },
     {
-      "id": "internal:src/backend/utils/adt/ri_triggers.c:src/backend/utils/adt/ri_triggers.c::ri_fastpath_cache",
+      "id": "internal:src/backend/utils/adt/ri_triggers.c:src/backend/utils/adt/ri_triggers.c::ri_executing_depth",
       "owner": "role",
-      "rationale": "confirmed role-local by the reviewed threaded PostgreSQL oracle"
+      "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
     },
     {
-      "id": "internal:src/backend/utils/adt/ri_triggers.c:src/backend/utils/adt/ri_triggers.c::ri_fastpath_flushing",
+      "id": "internal:src/backend/utils/adt/ri_triggers.c:src/backend/utils/adt/ri_triggers.c::ri_executing_maxdepth",
       "owner": "role",
-      "rationale": "confirmed role-local by the reviewed threaded PostgreSQL oracle"
+      "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
+    },
+    {
+      "id": "internal:src/backend/utils/adt/ri_triggers.c:src/backend/utils/adt/ri_triggers.c::ri_executing_plans",
+      "owner": "role",
+      "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
     },
     {
       "id": "internal:src/backend/utils/adt/ri_triggers.c:src/backend/utils/adt/ri_triggers.c::ri_fpmeta_dead_list",
       "owner": "role",
       "rationale": "confirmed role-local by the reviewed threaded PostgreSQL oracle"
+    },
+    {
+      "id": "internal:src/backend/utils/adt/ri_triggers.c:src/backend/utils/adt/ri_triggers.c::ri_plan_dead_list",
+      "owner": "role",
+      "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
     },
     {
       "id": "internal:src/backend/utils/adt/ri_triggers.c:src/backend/utils/adt/ri_triggers.c::ri_query_cache",
@@ -8972,21 +8969,6 @@
       "rationale": "confirmed role-local by the reviewed threaded PostgreSQL oracle"
     },
     {
-      "id": "internal:src/backend/utils/cache/typcache.c:src/backend/utils/cache/typcache.c::in_progress_list",
-      "owner": "role",
-      "rationale": "confirmed role-local by the reviewed threaded PostgreSQL oracle"
-    },
-    {
-      "id": "internal:src/backend/utils/cache/typcache.c:src/backend/utils/cache/typcache.c::in_progress_list_len",
-      "owner": "role",
-      "rationale": "confirmed role-local by the reviewed threaded PostgreSQL oracle"
-    },
-    {
-      "id": "internal:src/backend/utils/cache/typcache.c:src/backend/utils/cache/typcache.c::in_progress_list_maxlen",
-      "owner": "role",
-      "rationale": "confirmed role-local by the reviewed threaded PostgreSQL oracle"
-    },
-    {
       "id": "internal:src/backend/utils/cache/typcache.c:src/backend/utils/cache/typcache.c::tupledesc_id_counter",
       "owner": "role",
       "rationale": "confirmed role-local by the reviewed threaded PostgreSQL oracle"
@@ -9000,6 +8982,11 @@
       "id": "internal:src/backend/utils/error/elog.c:src/backend/utils/error/elog.c::errordata",
       "owner": "role",
       "rationale": "confirmed role-local by the reviewed threaded PostgreSQL oracle"
+    },
+    {
+      "id": "internal:src/backend/utils/error/elog.c:src/backend/utils/error/elog.c::errordata_complete",
+      "owner": "role",
+      "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
     },
     {
       "id": "internal:src/backend/utils/error/elog.c:src/backend/utils/error/elog.c::errordata_stack_depth",
@@ -9248,6 +9235,11 @@
     },
     {
       "id": "internal:src/backend/utils/misc/guc_tables.c:src/backend/utils/misc/guc_tables.c::client_encoding_string",
+      "owner": "managed_guc",
+      "rationale": "owned by the exhaustive built-in GUC state pipeline"
+    },
+    {
+      "id": "internal:src/backend/utils/misc/guc_tables.c:src/backend/utils/misc/guc_tables.c::data_checksums",
       "owner": "managed_guc",
       "rationale": "owned by the exhaustive built-in GUC state pipeline"
     },
@@ -9621,6 +9613,11 @@
       "rationale": "confirmed role-local by the reviewed threaded PostgreSQL oracle"
     },
     {
+      "id": "internal:src/backend/utils/time/snapmgr.c:src/backend/utils/time/snapmgr.c::HistoricTupleCidHash",
+      "owner": "role",
+      "rationale": "confirmed role-local by the reviewed threaded PostgreSQL oracle"
+    },
+    {
       "id": "internal:src/backend/utils/time/snapmgr.c:src/backend/utils/time/snapmgr.c::RegisteredSnapshots",
       "owner": "role",
       "rationale": "confirmed role-local by the reviewed threaded PostgreSQL oracle"
@@ -9637,11 +9634,6 @@
     },
     {
       "id": "internal:src/backend/utils/time/snapmgr.c:src/backend/utils/time/snapmgr.c::exportedSnapshots",
-      "owner": "role",
-      "rationale": "confirmed role-local by the reviewed threaded PostgreSQL oracle"
-    },
-    {
-      "id": "internal:src/backend/utils/time/snapmgr.c:src/backend/utils/time/snapmgr.c::tuplecid_data",
       "owner": "role",
       "rationale": "confirmed role-local by the reviewed threaded PostgreSQL oracle"
     },
@@ -10009,11 +10001,6 @@
       "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
     },
     {
-      "id": "internal:src/test/modules/test_resowner/test_resowner_many.c:src/test/modules/test_resowner/test_resowner_many.c::current_release_phase",
-      "owner": "role",
-      "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
-    },
-    {
       "id": "internal:src/test/modules/test_resowner/test_resowner_many.c:src/test/modules/test_resowner/test_resowner_many.c::last_release_priority",
       "owner": "role",
       "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
@@ -10035,6 +10022,16 @@
     },
     {
       "id": "internal:src/test/modules/test_shmem/test_shmem.c:src/test/modules/test_shmem/test_shmem.c::attached_or_initialized",
+      "owner": "role",
+      "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
+    },
+    {
+      "id": "internal:src/test/modules/test_shmem/test_shmem.c:src/test/modules/test_shmem/test_shmem.c::test_shmem_area_size",
+      "owner": "role",
+      "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
+    },
+    {
+      "id": "internal:src/test/modules/test_shmem/test_shmem.c:src/test/modules/test_shmem/test_shmem.c::test_shmem_guc_defined",
       "owner": "role",
       "rationale": "role-local process-boundary emulation; no reviewed instance-sharing contract exists"
     },

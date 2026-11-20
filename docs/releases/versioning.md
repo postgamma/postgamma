@@ -52,6 +52,14 @@ A future build can move to PostgreSQL 20 without pretending that the product
 version is `20`. Conversely, a product patch release can retain PostgreSQL 19
 and C ABI 1.4.
 
+## PostgreSQL maintenance branches
+
+`main` is the development branch. `PGM_19_STABLE` is the PostGamma maintenance
+branch for PostgreSQL 19.x. Backport applicable fixes there and use the same
+branch for subsequent 19.x releases. Each kernel update pins a specific
+upstream release tag and commit in `manifests/upstream.json`. PostgreSQL
+maintains its own 19.x fixes on `REL_19_STABLE`.
+
 ## One authoritative source
 
 The repository root `VERSION` file is authoritative. The Makefile, Python wheel

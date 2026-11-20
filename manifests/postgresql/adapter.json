@@ -1203,15 +1203,6 @@
         "reject_if_present": "random io worker role signalled with INT"
       },
       {
-        "id": "test.route-checksum-launcher-signal-through-role-registry",
-        "path": "src/test/modules/test_checksums/t/002_restarts.pl",
-        "mode": "replace",
-        "match": "is(PostgreSQL::Test::Utils::system_log('pg_ctl', 'kill', 'INT', $pid),\n\t0, \"datachecksums launcher process signalled with INT\");",
-        "content": "is($node->safe_psql('postgres', \"SELECT pg_cancel_backend($pid);\"),\n\t't', \"datachecksums launcher role signalled with INT\");",
-        "expected_matches": 1,
-        "reject_if_present": "datachecksums launcher role signalled with INT"
-      },
-      {
         "id": "test.remove-process-pid-from-threaded-shm-scenario",
         "path": "src/test/recovery/t/017_shm.pl",
         "mode": "replace",

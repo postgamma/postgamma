@@ -35,25 +35,19 @@ class TargetStatePolicyTests(unittest.TestCase):
         with self.assertRaisesRegex(WasmError, "unreviewed target policy exclusions"):
             project_policy(self.policy, self.catalog, {})
 
-    def test_pg20_removed_dump_boundary_preserves_pg19_ownership(self):
+    def test_dump_boundary_policy_does_not_keep_removed_state(self):
         policy = json.loads((ROOT / "manifests/ownership/frontend-tool-state.json").read_text())
         scope = json.loads((ROOT / "manifests/profiles/wasm-state-scope.json").read_text())["tool"]
         original = copy.deepcopy(policy)
         removed = "internal:src/bin/pg_dump/pg_dump_sort.c:src/bin/pg_dump/pg_dump_sort.c::preDataBoundId"
         retained = removed.replace("preDataBoundId", "postDataBoundId")
+        self.assertNotIn(removed, {row["id"] for row in policy["decisions"]})
+        self.assertNotIn(removed, scope["identifiers"])
+        self.assertEqual(next(row["owner"] for row in policy["decisions"] if row["id"] == retained), "tool")
         catalog = {"candidates": [{"id": row["id"]} for row in policy["decisions"]]}
         projected, excluded = project_policy(policy, catalog, scope)
         self.assertEqual(projected, original)
         self.assertEqual(excluded, [])
-        catalog["candidates"] = [row for row in catalog["candidates"] if row["id"] != removed]
-        projected, excluded = project_policy(policy, catalog, scope)
-        self.assertEqual([row["id"] for row in excluded], [removed])
-        for before, after in zip(original["decisions"], projected["decisions"]):
-            if before["id"] == removed:
-                self.assertEqual(after["owner"], "tool")
-                self.assertEqual(after["availability"], "conditional")
-            else:
-                self.assertEqual(after, before)
         self.assertEqual(policy, original)
         catalog["candidates"] = [row for row in catalog["candidates"] if row["id"] != retained]
         with self.assertRaisesRegex(WasmError, "postDataBoundId"):

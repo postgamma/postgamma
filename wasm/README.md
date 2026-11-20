@@ -1080,7 +1080,7 @@ updating the recorded contract. The source SDK itself is left intact.
 
 After `make source-init wasm-setup`, `make wasm-ci JOBS=2` runs the same
 debug Chromium gates and build-system tests used for pull requests by
-`.github/workflows/wasm.yml`. Relevant pushes to `main` or `feature/wasm`, and
+`.github/workflows/wasm.yml`. Relevant pushes to `main` or `PGM_19_STABLE`, and
 manual dispatch, run `make wasm-release JOBS=2`, including all browser engines.
 The workflow has no scheduled trigger. Changes to shared runtime, compiler,
 C API and common build inputs also select a separate native fast-regression job.
@@ -1144,8 +1144,9 @@ The PostgreSQL 20 master candidate `7a0aa99e51c7a3263e6ee45f19f270ddae430a92`
 passed the full debug suite on 2026-09-13, including all six engine/storage
 package profiles. Target source adaptations record their input/output hashes;
 unknown source shapes and unreviewed state still fail generation. Candidate
-validation leaves the product pinned to PostgreSQL 19beta3 and does not declare
-all later master commits compatible.
+validation used the PostgreSQL 19beta3 product baseline at that time and does
+not declare all later master commits compatible. The current product baseline
+is pinned separately in `manifests/upstream.json`.
 
 The existing **PostgreSQL upstream canary** workflow runs every Sunday at 02:17
 UTC and supports **Run workflow** with `weekly` or shorter `daily` profiles.

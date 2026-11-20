@@ -162,9 +162,9 @@ Close the owner instead of deleting `.postgamma.lock` while it is live.
 
 ### PostgreSQL major version mismatch
 
-PostGamma 19 opens PostgreSQL 19 clusters only. Use the matching build or make a
-logical dump with the old version and restore it into a newly initialized
-cluster. Do not copy a physical cluster between PostgreSQL majors.
+PostGamma builds using PostgreSQL 19 require a PostgreSQL 19 cluster. To move
+between majors, make a logical dump with the old build and restore it into a
+newly initialized cluster. Do not copy a physical cluster between PostgreSQL majors.
 
 ### The logical database does not exist
 

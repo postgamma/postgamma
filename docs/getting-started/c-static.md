@@ -17,7 +17,9 @@ pack.
 
 ## 1. Unpack the static SDK
 
-Download these two assets from the same PostGamma release:
+The published PostGamma 0.1.0a1 SDK embeds PostgreSQL 19beta3. For PostgreSQL
+19.0, [build the SDK from source](installation.md#build-and-validate-from-source).
+For the published alpha, download both the archive and its checksum.
 
 - `postgamma-sdk-{{ POSTGAMMA_VERSION }}-linux-x86_64.tar.gz`
 - `postgamma-sdk-{{ POSTGAMMA_VERSION }}-linux-x86_64.tar.gz.sha256`
@@ -88,6 +90,9 @@ The final application line is similar to:
 ```text
 POSTGAMMA_QUICKSTART abi=65540 capabilities=112639 postgres=19 rows=1 name=planner score=98.5 checkpoint=true phase=closed
 ```
+
+The `postgres=19` field reports the major version. Run `SHOW server_version;`
+in a SQL session to see the full version.
 
 The first argument is the persistent cluster directory. The second is the
 PostgreSQL executable identity shipped in the resource pack; PostGamma uses it

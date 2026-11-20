@@ -126,7 +126,9 @@ export async function logical(checks: string[], metrics: unknown[]) {
   await c.close(); metrics.push(await db.close());
 
   const storage = {type: 'opfs' as const, name: 'logical-' + crypto.randomUUID()};
-  const target = await Database.open({storage}), t = await target.connect();
+  const target = await Database.open({storage});
+  phase('restore-target-open');
+  const t = await target.connect();
   // Single transaction must undo schema creation and COPY data on late failure.
   await t.exec('CREATE TABLE public.zz_conflict(sentinel text); INSERT INTO public.zz_conflict VALUES (\'keep\')');
   const conflict = await outcome(target.restoreLogical(full));

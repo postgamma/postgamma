@@ -27,7 +27,7 @@ on:
       - '.github/actions/wasm-setup/**'
       - '.github/actions/llvm-setup/**'
   push:
-    branches: [main, feature/wasm]
+    branches: [main, PGM_19_STABLE]
     paths: *wasm_paths
   workflow_dispatch:
 

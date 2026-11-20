@@ -45,16 +45,6 @@
       "rationale": "The checkpointer is a long-lived server execution."
     },
     {
-      "symbol": "B_DATACHECKSUMSWORKER_LAUNCHER",
-      "disposition": "forbidden",
-      "rationale": "Upstream declares no launchable main function; a request must fail closed until a dedicated adapter exists."
-    },
-    {
-      "symbol": "B_DATACHECKSUMSWORKER_WORKER",
-      "disposition": "forbidden",
-      "rationale": "Upstream declares no launchable main function; a request must fail closed until a dedicated adapter exists."
-    },
-    {
       "symbol": "B_DEAD_END_BACKEND",
       "disposition": "thread",
       "execution_class": "client",

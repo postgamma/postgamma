@@ -44,7 +44,6 @@
       "src/bin/pg_dump/pg_dumpall.c": "Cluster-wide role and tablespace dumping is not included in single-database logical backup."
     },
     "identifiers": {
-      "internal:src/bin/pg_dump/pg_dump_sort.c:src/bin/pg_dump/pg_dump_sort.c::preDataBoundId": "PostgreSQL 20 removed this unused pg_dump variable in 4e108ce790ec68c6721d08c307109e660bfc0cf3; retain tool ownership whenever present.",
       "external:X86Features": "CPU runtime dispatch is absent in the portable Wasm target; the configured portable implementation is compiled directly.",
       "external:pg_comp_crc32c": "CPU runtime dispatch is absent in the portable Wasm target; the configured portable implementation is compiled directly.",
       "external:pg_popcount_masked_optimized": "CPU runtime dispatch is absent in the portable Wasm target; the configured portable implementation is compiled directly.",

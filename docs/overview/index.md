@@ -1,8 +1,8 @@
 # Get started with PostGamma
 
-PostGamma makes PostgreSQL 19 available inside applications and agents, as a
-standalone threaded server, and in the browser. Choose how the database runs,
-then follow the quickstart for that environment.
+PostGamma source builds run PostgreSQL 19.0 inside applications and agents, as
+a standalone threaded server, and in the browser. Choose how the database
+runs, then follow the quickstart for that environment.
 
 ## What we built
 
@@ -39,9 +39,8 @@ server is required.
 - [Static C quickstart](../getting-started/c-static.md): link the SDK, run a
   parameterized query, checkpoint, and shut down the instance.
 
-The Python wheel and static C SDK are unreleased alpha candidates. Start with
-the [source build instructions](../getting-started/installation.md), and check
-[downloads](../downloads.md) for binary availability.
+The published 0.1.0a1 wheel and static C SDK embed PostgreSQL 19beta3.
+For PostgreSQL 19.0, use the [source build instructions](../getting-started/installation.md#product-build-and-test-commands).
 
 ### Server: PostgreSQL clients
 

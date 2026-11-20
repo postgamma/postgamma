@@ -2,6 +2,6 @@
   "schema_version": 1,
   "repository": "https://git.postgresql.org/git/postgresql.git",
   "path": "postgres",
-  "ref_name": "REL_19_STABLE",
-  "commit": "86ed13547589d8401b3b1e1ec2873903b287cb80"
+  "ref_name": "REL_19_0",
+  "commit": "5c839a2a08b9b87a349be97371fac6c5a2873b10"
 }

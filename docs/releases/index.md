@@ -11,8 +11,11 @@ status and verification commands are on the [download page](../downloads.md).
 
 | Version | State | PostgreSQL major | Notes |
 | --- | --- | ---: | --- |
-| [0.1.0a1](0.1.0a1.md) | Published alpha | 19 | First Python wheel and static C SDK |
+| [0.1.0a1](0.1.0a1.md) | Published alpha | 19 | Python wheels and static C SDK built with 19beta3 |
 | [Browser 0.1.0-alpha.1](wasm-0.1.0-alpha.1.md) | Unpublished developer preview candidate | 19 | Browser package; separate platform and publication gates |
+
+The [PostgreSQL 19.0 announcement](../blog/posts/06-postgresql-19-0-support.md)
+describes the newer kernel verified for source builds.
 
 ## Upgrade rule during alpha
 

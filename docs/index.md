@@ -31,7 +31,7 @@
 
 <header class="pg-v3-hero" aria-labelledby="pg-v3-heading">
   <div class="pg-v3-hero-copy">
-    <p class="pg-v3-eyebrow"><span></span> PostgreSQL 19 · native + browser</p>
+    <p class="pg-v3-eyebrow"><span></span> <a href="blog/postgresql-19-0-support/">PostgreSQL 19.0 support in source builds</a></p>
     <div class="pg-v3-display" aria-hidden="true"><span class="pg-v3-morph" data-pg-word-morph>PostgreSQL</span><strong>In your app, agent, and browser</strong></div>
     <p class="pg-v3-lead">Give your apps and AI agents PostgreSQL. Embed it with Python or C, run it as a threaded server, or use it in your browser.</p>
     <div class="pg-v3-actions">
@@ -199,7 +199,7 @@ ORDER BY revenue DESC;</textarea>
       <article class="pg-v3-sdk pg-v3-sdk--embedded">
         <div class="pg-sdk-head"><span>API</span><div><strong>Embedded</strong><small>Python + Static C</small></div><em>Published alpha</em></div>
         <h3>PostgreSQL inside<br>your application.</h3>
-        <p>Import the Python package or link <code>libpostgamma.a</code>. Your app owns the database lifecycle, with no separate server to manage. Install the current alpha from PyPI, or see <a href="downloads/">downloads</a> for the wheels and static C SDK.</p>
+        <p>Import the Python package or link <code>libpostgamma.a</code>. Your app owns the database lifecycle. The published 0.1.0a1 packages embed PostgreSQL 19beta3. For PostgreSQL 19.0, <a href="downloads/#source-builds">build from source</a>.</p>
         <div class="pg-install-line"><pre><code>postgamma.connect("agent.pgm")</code></pre><span aria-hidden="true">&gt;</span></div>
         <div class="pg-sdk-links"><a class="pg-action pg-action--primary" href="getting-started/">Python guide</a><a class="pg-inline-link" href="getting-started/c-static/">C guide ↗</a></div>
       </article>

@@ -12,8 +12,9 @@ command, host name, port, or password is required.
 
 ## 1. Install PostGamma
 
-Install the alpha from PyPI. The wheel must match your CPython version and
-Linux platform; see the [installation guide](installation.md) for details.
+The PostGamma 0.1.0a1 wheel on PyPI embeds PostgreSQL 19beta3. For
+PostgreSQL 19.0, [build the wheel from source](installation.md#build-a-wheel-from-source).
+To use the published alpha on a compatible Linux system, run
 
 ```bash
 python -m pip install "postgamma=={{ POSTGAMMA_VERSION }}"

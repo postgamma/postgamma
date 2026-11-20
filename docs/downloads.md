@@ -10,9 +10,9 @@ wheel mirrors. PyPI receives the exact same tested wheel bytes.
 
 ## {{ POSTGAMMA_VERSION }} · {{ POSTGAMMA_RELEASE_STATE }}
 
-The first public alpha is available for Linux x86-64. Install the Python
-package from PyPI or download the tested wheels and static C SDK from GitHub
-Releases.
+The published PostGamma 0.1.0a1 wheels and static C SDK for Linux x86-64
+embed PostgreSQL 19beta3. Install that alpha from PyPI or GitHub Releases.
+For PostgreSQL 19.0, use a [source build](#source-builds).
 
 [Open GitHub Releases]({{ POSTGAMMA_RELEASES_URL }}){ .md-button .md-button--primary }
 [Read the release notes](releases/{{ POSTGAMMA_VERSION }}.md){ .md-button }
@@ -119,8 +119,9 @@ the official release matrix carries the `manylinux_2_17` compatibility claim.
 
 ## Source builds
 
-The repository keeps PostgreSQL and bundled extension sources as submodules.
-From a complete checkout:
+The PostgreSQL 19 maintenance branch, `PGM_19_STABLE`, pins the official
+`REL_19_0` release in `manifests/upstream.json`. From a checkout of that
+branch, build the native packages with the pinned submodules:
 
 ```bash
 git submodule update --init --recursive
@@ -130,5 +131,6 @@ make release-candidate JOBS=8
 This produces a tested local wheel, static SDK, documentation site, and release
 receipt. It does not upload or publish anything.
 
-Read the [versioning policy](releases/versioning.md) before comparing builds or
-upgrading a cluster.
+Run `SHOW server_version;` in a session to confirm the kernel reports
+`19.0`. When moving data from the published alpha, follow the
+[cluster upgrade instructions](compatibility/postgresql.md#major-upgrades).

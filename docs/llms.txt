@@ -1,8 +1,8 @@
 # PostGamma
 
-> PostGamma offers PostgreSQL 19 through embedded Python/C APIs, a standalone threaded server source build, and a browser WebAssembly preview. Embedded mode runs inside the application process without opening a network socket; server mode accepts PostgreSQL client connections.
+> PostGamma source builds support PostgreSQL 19.0 through embedded Python/C APIs, a standalone threaded server, and a browser WebAssembly preview. Embedded mode runs inside the application process without opening a network socket. Server mode accepts PostgreSQL client connections.
 
-The first embedded release is an unreleased alpha candidate for a CPython wheel and a static C SDK with bundled pgvector 0.8.6. A separate server binary package is not yet available. In the embedded APIs, a persistent database path is a PostgreSQL cluster directory, not a single file; a missing final cluster directory is created by default when its parent exists. Enable bundled vector SQL objects per logical database with CREATE EXTENSION vector.
+The published PostGamma 0.1.0a1 CPython wheels and static C SDK embed PostgreSQL 19beta3 and pgvector 0.8.6. Use a source build for PostgreSQL 19.0. In the embedded APIs, a persistent database path is a PostgreSQL cluster directory. A missing final directory is created by default when its parent exists. Enable bundled vector SQL objects per logical database with CREATE EXTENSION vector.
 
 ## Start here
 
@@ -49,7 +49,7 @@ The first embedded release is an unreleased alpha candidate for a CPython wheel 
 - [Durability and recovery](concepts/durability/): Understand commit, crash recovery, checkpoints, and maintenance defaults.
 - [Resource footprint](concepts/resource-footprint/): Size startup, memory, threads, and result buffers.
 - [Security model](concepts/security/): Understand trusted inputs, SQL authority, extensions, and process scope.
-- [PostgreSQL compatibility](compatibility/postgresql/): Preserved behavior and major-version rules.
+- [PostgreSQL compatibility](compatibility/postgresql/): Check the embedded kernel version and migrate a 19beta3 cluster to PostgreSQL 19.0.
 - [Platforms and glibc](compatibility/platforms/): Binary and static-archive portability.
 - [Limits](compatibility/limits/): Embedded resource defaults and unsupported capabilities.
 - [Troubleshooting](troubleshooting/): Diagnose package, path, SQL, concurrency, and link failures.
@@ -63,5 +63,5 @@ The first embedded release is an unreleased alpha candidate for a CPython wheel 
 - [Status and error reference](reference/errors/): Map C status, SQLSTATE, and Python exceptions.
 - [Release notes](releases/): Version history, artifact identity, and upgrade rules.
 - [Versioning policy](releases/versioning/): Product versions, tags, ABI identities, and immutable artifacts.
-- [PostGamma 0.1.0a1](releases/0.1.0a1/): First Python and static C alpha candidate.
+- [PostGamma 0.1.0a1](releases/0.1.0a1/): First published Python and static C alpha.
 - [License](about/license/): Apache-2.0 project terms and PostgreSQL/pgvector notice layout.

@@ -1,6 +1,6 @@
 # Threaded PostgreSQL server
 
-PostGamma can run as a standalone PostgreSQL 19 server. PostgreSQL backend and
+PostGamma can run as a standalone PostgreSQL 19.0 server. PostgreSQL backend and
 background roles run as threads within the server process. Applications connect
 through the PostgreSQL protocol using psql or a database driver.
 

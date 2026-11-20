@@ -919,11 +919,6 @@
       "rationale": "mutable state belongs to one transformed frontend tool invocation"
     },
     {
-      "id": "internal:src/bin/pg_dump/pg_dump_sort.c:src/bin/pg_dump/pg_dump_sort.c::preDataBoundId",
-      "owner": "tool",
-      "rationale": "mutable state belongs to one transformed frontend tool invocation"
-    },
-    {
       "id": "internal:src/bin/pg_dump/pg_dumpall.c:src/bin/pg_dump/pg_dumpall.c::OPF",
       "owner": "tool",
       "rationale": "mutable state belongs to one transformed frontend tool invocation"

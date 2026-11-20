@@ -2,8 +2,8 @@
   "schema_version": 1,
   "kind": "postgamma.backend-state-mobility",
   "review_fingerprint": {
-    "candidate_ids_sha256": "cd0504d8f0d2b1c207569520dcf9e8a2dc123b9866e5123ce5ce08b541049505",
-    "ownership_decisions_sha256": "37420ae556090483d1a4a9985e4f0dde593f9b11b0afc24b31e2ff271aea2b46"
+    "candidate_ids_sha256": "e5854737532d154965ae50f530f83f17e44d9744823de595be659700fe313838",
+    "ownership_decisions_sha256": "fa8fd742e3125aaa076afcf743e65515ae17a0ccf0dd0de285ac9b9664df933f"
   },
   "owner_defaults": {
     "immutable": {
