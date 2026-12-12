@@ -87,6 +87,8 @@ def prepare_sources(
     for name, primary, fallback in modules:
         default = configured_url(root, name)
         initialize_module(root, name, (primary or default, fallback))
+    # Gitlinks select the exact checkout for extensions without mirror overrides.
+    git(root, "submodule", "update", "--init", "--recursive", "--checkout")
     verify_pgvector_identity(root, pgvector_fallback_url)
 
 

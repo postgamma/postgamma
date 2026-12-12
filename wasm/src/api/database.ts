@@ -45,9 +45,15 @@ function openMessage(w: Writer, options: OpenOptions) {
     .u32(options.storage ? 1 : 0).text(options.storage?.name ?? '')
     .text((options as {storageTestChannel?: string}).storageTestChannel ?? '')
     .u32(options.diagnostics?.sampleIntervalMs ?? 0);
+  const preload = (options.statementStatistics ? 1 : 0) | (options.timescaleDB ? 2 : 0);
+  if (preload) w.u32(preload);
 }
 export interface OpenOptions extends LockOptions {
   create?: boolean; path?: string; workers?: number;
+  /** Preload pg_stat_statements at instance startup. Requires the PG19 extension package. */
+  statementStatistics?: boolean;
+  /** Preload the TimescaleDB Apache foreground functions. Requires the PG19 extension package. */
+  timescaleDB?: boolean;
   storage?: {type: 'opfs'; name: string};
   /** Cancel opening, including waiting for OPFS ownership. */
   signal?: AbortSignal;
@@ -287,6 +293,10 @@ export class Database {
   static storagePersistence(options: {request?: boolean} = {}): Promise<StoragePersistence> {return storagePersistence(options);}
   private static async createTransport(options: OpenOptions): Promise<Transport> {
     validateLockOptions(options);
+    if (options.statementStatistics !== undefined && typeof options.statementStatistics !== 'boolean')
+      throw new TypeError('statementStatistics must be a boolean');
+    if (options.timescaleDB !== undefined && typeof options.timescaleDB !== 'boolean')
+      throw new TypeError('timescaleDB must be a boolean');
     options.signal?.throwIfAborted();
     if (options.bfcache !== undefined && !['discard', 'preserve'].includes(options.bfcache))
       throw new TypeError('bfcache must be discard or preserve');
@@ -308,6 +318,10 @@ export class Database {
     try {
       const manifest = await wait(assets(base));
       if (manifest.protocolVersion !== VERSION) throw new Error('postgamma bridge protocol mismatch');
+      if (options.statementStatistics && !manifest.extensions.pg_stat_statements)
+        throw new Error('The Wasm package does not include pg_stat_statements');
+      if (options.timescaleDB && !manifest.extensions.timescaledb)
+        throw new Error('The Wasm package does not include timescaledb');
       await wait(verifiedAsset(base, manifest, manifest.entries.worker));
       options.signal?.throwIfAborted(); page.signal.throwIfAborted();
       worker = new Worker(new URL(manifest.entries.worker, base), {type: 'module'});

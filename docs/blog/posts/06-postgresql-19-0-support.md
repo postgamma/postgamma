@@ -7,6 +7,8 @@ categories:
 draft: false
 date: 2026-11-29
 slug: postgresql-19-0-support
+cover: assets/images/blog/postgresql-19-0-support.webp
+cover_alt: A blue elephant crosses a stone viaduct above a mountain river at sunrise.
 ---
 
 # PostGamma supports PostgreSQL 19.0

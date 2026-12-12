@@ -5,6 +5,7 @@ import platform
 import shlex
 import shutil
 import tarfile
+import tempfile
 import urllib.error
 import urllib.request
 import zipfile
@@ -39,7 +40,8 @@ def download(pin: dict, cache: Path) -> Path:
     cache.mkdir(parents=True, exist_ok=True)
     if archive.is_file() and digest(archive) == pin["sha256"]:
         return archive
-    partial = archive.with_name(archive.name + ".partial")
+    with tempfile.NamedTemporaryFile(dir=cache, prefix=archive.name + ".", suffix=".partial", delete=False) as stream:
+        partial = Path(stream.name)
     try:
         for attempt in range(3):
             try:
@@ -63,10 +65,19 @@ def cmake_tool(config) -> Path:
     local = config.deps / "host-tools"
     archive = download(pin, local / "downloads")
     root = local / ("cmake-" + pin["version"])
-    with zipfile.ZipFile(archive) as source:
-        source.extractall(root)
     cmake = root / "cmake/data/bin/cmake"
-    cmake.chmod(0o755)
+    # Native and Wasm targets can use the same CMake concurrently. Replace each
+    # complete file atomically so a running tool keeps its verified contents.
+    with zipfile.ZipFile(archive) as source, tempfile.TemporaryDirectory(dir=local) as staging:
+        for entry in source.infolist():
+            if entry.is_dir():
+                continue
+            staged = Path(source.extract(entry, staging))
+            target = root / staged.relative_to(staging)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if target == cmake:
+                staged.chmod(0o755)
+            staged.replace(target)
     return cmake
 
 

@@ -1,0 +1,163 @@
+{
+  "accessor": "postgamma_contrib_role_state_address",
+  "decisions": [
+    {
+      "id": "function_static:pg_hint_plan.c:pg_hint_plan.c:get_hints_from_table:plan",
+      "owner": "role",
+      "rationale": "The saved SPI plan belongs to the backend that prepared it."
+    },
+    {
+      "id": "internal:pg_hint_plan.c:pg_hint_plan.c::HintStateStack",
+      "owner": "role",
+      "rationale": "Nested statements and hint parsing are scoped to the executing logical backend."
+    },
+    {
+      "id": "internal:pg_hint_plan.c:pg_hint_plan.c::HintTypeName",
+      "owner": "immutable",
+      "rationale": "Static hint names are only indexed for diagnostics."
+    },
+    {
+      "id": "internal:pg_hint_plan.c:pg_hint_plan.c::current_hint_retrieved",
+      "owner": "role",
+      "rationale": "Nested statements and hint parsing are scoped to the executing logical backend."
+    },
+    {
+      "id": "internal:pg_hint_plan.c:pg_hint_plan.c::current_hint_state",
+      "owner": "role",
+      "rationale": "Nested statements and hint parsing are scoped to the executing logical backend."
+    },
+    {
+      "id": "internal:pg_hint_plan.c:pg_hint_plan.c::current_hint_str",
+      "owner": "role",
+      "rationale": "Nested statements and hint parsing are scoped to the executing logical backend."
+    },
+    {
+      "id": "internal:pg_hint_plan.c:pg_hint_plan.c::debug_level",
+      "owner": "role",
+      "rationale": "The setting and its GUC backing address belong to the logical backend."
+    },
+    {
+      "id": "internal:pg_hint_plan.c:pg_hint_plan.c::hint_inhibit_level",
+      "owner": "role",
+      "rationale": "Nested statements and hint parsing are scoped to the executing logical backend."
+    },
+    {
+      "id": "internal:pg_hint_plan.c:pg_hint_plan.c::hint_table_deactivated",
+      "owner": "role",
+      "rationale": "Nested statements and hint parsing are scoped to the executing logical backend."
+    },
+    {
+      "id": "internal:pg_hint_plan.c:pg_hint_plan.c::max_hint_nworkers",
+      "owner": "role",
+      "rationale": "Nested statements and hint parsing are scoped to the executing logical backend."
+    },
+    {
+      "id": "internal:pg_hint_plan.c:pg_hint_plan.c::msgqno",
+      "owner": "role",
+      "rationale": "The query number and its diagnostic text belong to the logical backend."
+    },
+    {
+      "id": "internal:pg_hint_plan.c:pg_hint_plan.c::pg_hint_plan_debug_message_level",
+      "owner": "role",
+      "rationale": "The setting and its GUC backing address belong to the logical backend."
+    },
+    {
+      "id": "internal:pg_hint_plan.c:pg_hint_plan.c::pg_hint_plan_enable_hint",
+      "owner": "role",
+      "rationale": "The setting and its GUC backing address belong to the logical backend."
+    },
+    {
+      "id": "internal:pg_hint_plan.c:pg_hint_plan.c::pg_hint_plan_enable_hint_table",
+      "owner": "role",
+      "rationale": "The setting and its GUC backing address belong to the logical backend."
+    },
+    {
+      "id": "internal:pg_hint_plan.c:pg_hint_plan.c::pg_hint_plan_parse_message_level",
+      "owner": "role",
+      "rationale": "The setting and its GUC backing address belong to the logical backend."
+    },
+    {
+      "id": "internal:pg_hint_plan.c:pg_hint_plan.c::pg_hint_plan_plpgsql_oid",
+      "owner": "role",
+      "rationale": "The cached language OID belongs to the connected database."
+    },
+    {
+      "id": "internal:pg_hint_plan.c:pg_hint_plan.c::plpgsql_recurse_level",
+      "owner": "role",
+      "rationale": "Nested statements and hint parsing are scoped to the executing logical backend."
+    },
+    {
+      "id": "internal:pg_hint_plan.c:pg_hint_plan.c::prev_ExecutorEnd",
+      "owner": "role",
+      "rationale": "Each logical backend chains its own previously installed hook."
+    },
+    {
+      "id": "internal:pg_hint_plan.c:pg_hint_plan.c::prev_fmgr_hook",
+      "owner": "role",
+      "rationale": "Each logical backend chains its own previously installed hook."
+    },
+    {
+      "id": "internal:pg_hint_plan.c:pg_hint_plan.c::prev_join_path_setup",
+      "owner": "role",
+      "rationale": "Each logical backend chains its own previously installed hook."
+    },
+    {
+      "id": "internal:pg_hint_plan.c:pg_hint_plan.c::prev_join_search",
+      "owner": "role",
+      "rationale": "Each logical backend chains its own previously installed hook."
+    },
+    {
+      "id": "internal:pg_hint_plan.c:pg_hint_plan.c::prev_joinrel_setup",
+      "owner": "role",
+      "rationale": "Each logical backend chains its own previously installed hook."
+    },
+    {
+      "id": "internal:pg_hint_plan.c:pg_hint_plan.c::prev_needs_fmgr_hook",
+      "owner": "role",
+      "rationale": "Each logical backend chains its own previously installed hook."
+    },
+    {
+      "id": "internal:pg_hint_plan.c:pg_hint_plan.c::prev_planner",
+      "owner": "role",
+      "rationale": "Each logical backend chains its own previously installed hook."
+    },
+    {
+      "id": "internal:pg_hint_plan.c:pg_hint_plan.c::prev_post_parse_analyze_hook",
+      "owner": "role",
+      "rationale": "Each logical backend chains its own previously installed hook."
+    },
+    {
+      "id": "internal:pg_hint_plan.c:pg_hint_plan.c::prev_set_rel_pathlist",
+      "owner": "role",
+      "rationale": "Each logical backend chains its own previously installed hook."
+    },
+    {
+      "id": "internal:pg_hint_plan.c:pg_hint_plan.c::prev_simple_rel_hook",
+      "owner": "role",
+      "rationale": "Each logical backend chains its own previously installed hook."
+    },
+    {
+      "id": "internal:pg_hint_plan.c:pg_hint_plan.c::qno",
+      "owner": "role",
+      "rationale": "The query number and its diagnostic text belong to the logical backend."
+    },
+    {
+      "id": "internal:pg_hint_plan.c:pg_hint_plan.c::qnostr",
+      "owner": "role",
+      "rationale": "The query number and its diagnostic text belong to the logical backend."
+    },
+    {
+      "id": "internal:pg_hint_plan.c:pg_hint_plan.c::recurse_level",
+      "owner": "role",
+      "rationale": "Nested statements and hint parsing are scoped to the executing logical backend."
+    }
+  ],
+  "extension_id": "pg_hint_plan",
+  "kind": "postgamma.extension-state-ownership",
+  "schema_version": 1,
+  "upstream": {
+    "commit": "4d3e9164dc2dc1b10dfe0c5e7a3cfe7983a8688d",
+    "repository": "https://github.com/ossc-db/pg_hint_plan",
+    "version": "1.9.0"
+  }
+}

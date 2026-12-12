@@ -2,6 +2,7 @@
 import json
 import re
 from product_version import read_version
+from prepare_sources import git_output
 from wasm_toolchain import digest, fingerprint, read_json, write_json
 
 
@@ -21,11 +22,16 @@ def generate(builder, worker='src/worker/sql.js'):
     wire = (root / 'wasm/src/protocol/wire.ts').read_text()
     protocol = int(re.search(r'export const VERSION = (\d+);', wire)[1])
     policy = read_json(root / 'manifests/profiles/wasm-resource-budget.json')
+    extensions = dict.fromkeys(builder.extensions, builder.inputs['postgres_commit'])
+    if 'pgvector' in extensions:
+        extensions['pgvector'] = read_json(root / 'manifests/extensions/pgvector-upstream.json')['commit']
+    for name in ('pgmq', 'pg_hint_plan', 'timescaledb'):
+        if name in extensions:
+            extensions[name] = git_output(root / 'third_party' / name, 'rev-parse', 'HEAD')
     manifest = {'schemaVersion': 1, 'version': npm_version(root), 'productVersion': read_version(root).text,
                 'target': builder.config.target, 'mode': builder.config.mode, 'protocolVersion': protocol,
                 'postgresCommit': builder.inputs['postgres_commit'],
-                'extensions': {name: (read_json(root / 'manifests/extensions/pgvector-upstream.json')['commit']
-                    if name == 'pgvector' else builder.inputs['postgres_commit']) for name in builder.extensions},
+                'extensions': extensions,
                 'bridge': {'sha256': builder.report['bridge']['sha256'], 'testing': bool(builder.report['bridge']['flags'])},
                 'entries': {'worker': worker, 'module': 'postgamma.mjs', 'wasm': 'postgamma.wasm', 'resources': 'postgamma.data'},
                 'capabilities': {'sql': worker.endswith('/sql.js'), 'independentSessions': 4,

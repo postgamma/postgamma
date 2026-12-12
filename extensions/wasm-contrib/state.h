@@ -15,8 +15,11 @@ postgamma_contrib_role_state_address(const char *identifier,
 {
     void *value = postgamma_extension_role_state_address(identifier, initial, size, alignment);
     if (!value)
-        ereport(ERROR, (errcode(errno == ENOMEM ? ERRCODE_OUT_OF_MEMORY : ERRCODE_INTERNAL_ERROR),
+    {
+        int code = errno == ENOMEM ? ERRCODE_OUT_OF_MEMORY : ERRCODE_INTERNAL_ERROR;
+        ereport(ERROR, (errcode(code),
             errmsg("could not bind contrib role state: %s", identifier)));
+    }
     return value;
 }
 #endif

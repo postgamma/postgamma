@@ -400,6 +400,9 @@ extern "C" int postgamma_wasm_storage_mount(const char *name, const char *test_c
 extern "C" unsigned postgamma_wasm_storage_pending_writes(void) {
     return pending_writes.load(std::memory_order_acquire);
 }
+extern "C" bool postgamma_wasm_storage_owns_fd(int fd) {
+    return active && wasmfs_get_backend_by_fd(fd) == reinterpret_cast<::backend_t>(active);
+}
 extern "C" EMSCRIPTEN_KEEPALIVE unsigned postgamma_wasm_storage_stack_bytes(void) {
     return observed_io_stack_bytes.load(std::memory_order_acquire);
 }

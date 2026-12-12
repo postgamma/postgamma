@@ -336,6 +336,23 @@ logical connection. Arbitrary native extensions and multiple live
 instances are outside the initial supported profile. Memory is bounded by the
 included asset manifest (512 MiB shared linear memory); browser VM/RSS is separate.
 
+Packages built with `EMBEDDED_EXTENSIONS=pg19` also include `btree_gist`,
+`citext`, `unaccent`, PGMQ, `pg_hint_plan`, `pg_stat_statements` and TimescaleDB Apache. Run
+`CREATE EXTENSION pgmq` to install queues in a database, for example. To use
+planner hints, run `LOAD 'pg_hint_plan'` on each connection that needs them.
+To collect statement statistics, open the database with
+`Database.open({statementStatistics: true})` and run
+`CREATE EXTENSION pg_stat_statements` once to install its SQL views. Pass the
+option again when reopening a persistent database to resume collection.
+For hypertables, pass `timescaleDB: true` when opening the instance and run
+`CREATE EXTENSION timescaledb` once per database. The embedded loader defaults
+to zero TimescaleDB background workers. Use `drop_chunks` for manual retention.
+When restoring a logical backup of hypertables, open the target with
+`timescaleDB: true` and create the extension there. Run
+`SELECT timescaledb_pre_restore()`, close the connection and call
+`db.restoreLogical(...)`. After a successful restore, reconnect and run
+`SELECT timescaledb_post_restore()`.
+
 The package version is derived from PostGamma's release version; for example,
 `0.1.0a1` becomes npm `0.1.0-alpha.1`. `postgamma.assets.json` records the actual
 target, build mode, source revisions, capabilities and asset hashes. Preserve

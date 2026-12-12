@@ -453,16 +453,20 @@ static bool command(void)
         uint32_t storage = get(&r);
         char *name = string(&r), *test_channel = string(&r);
         uint32_t sampling_interval = get(&r);
+        uint32_t preload = r.offset < r.size ? get(&r) : 0;
         pgm_instance_options o = PGM_INSTANCE_OPTIONS_INIT;
+        const char *libraries = preload == 3 ? "pg_stat_statements,timescaledb" :
+            preload == 2 ? "timescaledb" : "pg_stat_statements";
         const pgm_setting settings[] = {
             {"shared_buffers", "24MB"}, {"max_connections", "16"},
             {"max_worker_processes", "4"}, {"max_parallel_workers", "0"},
             {"autovacuum", "off"}, {"max_wal_senders", "0"},
-            {"max_logical_replication_workers", "0"}, {"wal_level", "minimal"}
+            {"max_logical_replication_workers", "0"}, {"wal_level", "minimal"},
+            {"shared_preload_libraries", libraries}
         };
         for (unsigned i = 0; i < SLOT_COUNT; i++) if (handles[i].kind == INSTANCE) status = PGM_STATUS_BUSY;
         if (!r.failed && !status && create <= 1 && storage <= 1 && workers >= 2 && workers <= 4 &&
-            sampling_interval <= 60000 && r.offset == r.size) {
+            sampling_interval <= 60000 && preload <= 3 && r.offset == r.size) {
             pgm_instance *instance = NULL;
             if (op == RESTORE_FINISH && (!restoring || !restore_complete || create)) {
                 r.failed = true; free(path); free(name); free(test_channel); break;
@@ -512,7 +516,8 @@ static bool command(void)
             if (status) {free(path); free(name); free(test_channel); break;}
             o.create = create; o.path = path; o.executor_worker_count = workers;
             o.executable_path = "/postgamma/bin/postgres"; o.resource_root = "/postgamma";
-            o.settings = settings; o.setting_count = sizeof(settings) / sizeof(settings[0]);
+            o.settings = settings;
+            o.setting_count = sizeof(settings) / sizeof(settings[0]) - (preload == 0);
             o.result_buffer_limit = PGW_RESULT_BUFFER_BYTES; o.maximum_value_size = PGW_MAXIMUM_VALUE_BYTES;
             o.log_callback = log_record;
             status = pgm_instance_open(&o, &instance, &error);
@@ -779,7 +784,7 @@ static bool command(void)
     case CLOSE:
         if (r.offset != r.size) { r.failed = true; break; }
         if (children(h)) { status = PGM_STATUS_BUSY; break; }
-        status = pgm_instance_close(h->pointer, PGM_SHUTDOWN_FAST, 10000, &error);
+        status = pgm_instance_close(h->pointer, PGM_SHUTDOWN_FAST, 15000, &error);
         if (!status) {
             archive_ready = true;
             pgm_event_free(pending_event); pending_event = NULL;

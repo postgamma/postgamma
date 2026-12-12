@@ -53,6 +53,7 @@ export class Reader {
   text(): string | null {const value = this.blob(); return value === null ? null : new TextDecoder('utf-8', {fatal: true}).decode(value);}
   handle(): Handle {return {kind: this.u32(), id: this.u32(), generation: this.u32()};}
   get byteLength(): number {return this.buffer.byteLength;}
+  get remaining(): number {return this.buffer.byteLength - this.offset;}
   rest(): Uint8Array {const bytes = new Uint8Array(this.buffer, this.offset); this.offset = this.buffer.byteLength; return bytes;}
   end(): void {if (this.offset !== this.buffer.byteLength) throw new Error('Trailing wire data');}
 }

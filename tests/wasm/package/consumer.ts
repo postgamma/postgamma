@@ -3,7 +3,7 @@ import {Database, DatabaseLockedError, Codecs, NotificationOverflowError, versio
   type ScriptOptions, type Notification, type ArchiveOptions, type RestoreOptions, type LockOptions,
   type DeleteOptions, type StoragePersistence} from '@postgamma/wasm';
 const lockOptions: LockOptions = {lock: 'wait', lockTimeoutMs: 5000};
-const options: OpenOptions = {...lockOptions, signal: new AbortController().signal, storage: {type: 'opfs', name: 'typed-consumer'}, bfcache: 'discard'};
+const options: OpenOptions = {...lockOptions, signal: new AbortController().signal, storage: {type: 'opfs', name: 'typed-consumer'}, bfcache: 'discard', statementStatistics: true, timescaleDB: true};
 const locked = new DatabaseLockedError('typed-consumer', 'busy');
 const lockCode: 'DATABASE_LOCKED' = locked.code;
 void lockCode;

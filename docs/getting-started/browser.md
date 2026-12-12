@@ -214,6 +214,11 @@ try {
 }
 ```
 
+With a PG19 extension package, pass `statementStatistics: true` to
+`Database.open()` to collect statement statistics for this instance. Install the
+views with `CREATE EXTENSION pg_stat_statements` in each database that needs
+them. See [Statement statistics](../extensions/index.md#statement-statistics).
+
 Omit `storage` for an ephemeral database. Closing it discards its data; opening
 another ephemeral database creates a fresh cluster. OPFS data belongs to the
 origin and database name. Reopen it with the same name and `create: false` to
@@ -331,6 +336,14 @@ Run `CREATE EXTENSION vector`, `CREATE EXTENSION pg_trgm` or
 `CREATE EXTENSION hstore` once per database to enable the included modules. The
 `examples/wasm/vector-search.html` is available from the
 source checkout with `make wasm-vector-serve`.
+
+Set `WASM_PACKAGE_EXTENSIONS=pg19` on `make wasm-package-check` to also include
+`btree_gist`, `citext`, `unaccent`, `pgmq`, `pg_stat_statements`, `pg_hint_plan`
+and the Apache build of TimescaleDB. Enable statistics with
+`statementStatistics: true` and TimescaleDB with `timescaleDB: true` when
+opening the database. Enable hints per connection with `LOAD 'pg_hint_plan'`. The
+package records the source commit of each included extension in the
+`extensions` object of `postgamma.assets.json`.
 
 ### Parallel queries
 

@@ -1,0 +1,23 @@
+{
+  "accessor": "postgamma_contrib_role_state_address",
+  "decisions": [
+    {
+      "id": "internal:btree_text.c:btree_text.c::bptinfo",
+      "owner": "role",
+      "rationale": "The cached encoding width depends on the current database."
+    },
+    {
+      "id": "internal:btree_text.c:btree_text.c::tinfo",
+      "owner": "role",
+      "rationale": "The cached encoding width depends on the current database."
+    }
+  ],
+  "extension_id": "btree_gist",
+  "kind": "postgamma.extension-state-ownership",
+  "schema_version": 1,
+  "upstream": {
+    "commit": "5c839a2a08b9b87a349be97371fac6c5a2873b10",
+    "repository": "https://github.com/postgres/postgres",
+    "version": "1.9"
+  }
+}

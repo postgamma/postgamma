@@ -41,6 +41,7 @@ REQUIRED_SCENARIOS = {
     "test_15_asyncio_waitables_parallelism_and_cancellation",
     "test_16_bundled_pgvector",
     "test_17_connection_close_timeout_retry",
+    "test_18_extension_activation",
 }
 
 
@@ -871,6 +872,21 @@ class PythonIntegrationTests(unittest.TestCase):
                 "order by embedding <-> '[1,1,1]' limit 1"
             ).fetchall()
             self.assertIn("python_vector_probe_hnsw", "\n".join(row[0] for row in plan))
+            if os.environ.get("EMBEDDED_EXTENSIONS") == "pg19":
+                fixtures = Path(__file__).resolve().parents[1] / "extensions"
+                for name in ("pg19-create.sql", "pg19-verify.sql"):
+                    connection.execute((fixtures / name).read_text(encoding="utf-8"))
+                connection.execute("SELECT pgmq.create('python_claims')")
+                for payload in ("1", "2"):
+                    connection.execute("SELECT pgmq.send('python_claims', $1::jsonb)", [payload])
+                claim = "SELECT message::text FROM pgmq.read('python_claims', 300, 1)"
+                with self.database.connect(autocommit=True) as other:
+                    connection.execute("BEGIN")
+                    self.assertEqual(connection.execute(claim).fetchall(), [("1",)])
+                    self.assertEqual(other.execute(claim).fetchall(), [("2",)])
+                    self.assertEqual(other.execute(claim).fetchall(), [])
+                    connection.execute("ROLLBACK")
+                    self.assertEqual(other.execute(claim).fetchall(), [("1",)])
 
     def test_17_connection_close_timeout_retry(self) -> None:
         database = postgamma.Database(
@@ -908,6 +924,71 @@ class PythonIntegrationTests(unittest.TestCase):
         self.assertTrue(database.closed)
         connection.close()
         database.close()
+
+    def test_18_extension_activation(self) -> None:
+        self.assertEqual(self.database.execute("SHOW shared_preload_libraries").fetchone(), ("",))
+        if os.environ.get("EMBEDDED_EXTENSIONS") != "pg19":
+            return
+        self.database.execute("CREATE EXTENSION pg_stat_statements")
+        with self.assertRaises(postgamma.DatabaseError) as inactive:
+            self.database.execute("SELECT calls FROM pg_stat_statements")
+        self.assertEqual(inactive.exception.sqlstate, "55000")
+        with self.database.connect(autocommit=True) as a, self.database.connect(autocommit=True) as b:
+            a.execute("CREATE TABLE hint_probe(id integer PRIMARY KEY, n integer)")
+            a.execute("INSERT INTO hint_probe SELECT i, i FROM generate_series(1, 200) i")
+            a.execute("ANALYZE hint_probe")
+            explain = "EXPLAIN (COSTS OFF) SELECT /*+ SeqScan(hint_probe) */ n FROM hint_probe WHERE id=42"
+            for connection in (a, b):
+                connection.execute("SET enable_seqscan=off")
+                self.assertIn("Index Scan", connection.execute(explain).fetchone()[0])
+            a.execute("LOAD 'pg_hint_plan'")
+            self.assertIn("Seq Scan", a.execute(explain).fetchone()[0])
+            self.assertIn("Index Scan", b.execute(explain).fetchone()[0])
+            a.execute("BEGIN")
+            a.execute("SET LOCAL pg_hint_plan.enable_hint=off")
+            self.assertIn("Index Scan", a.execute(explain).fetchone()[0])
+            a.execute("ROLLBACK")
+            self.assertIn("Seq Scan", a.execute(explain).fetchone()[0])
+
+        paths = [Path(self.root.name) / name for name in ("statistics-a", "statistics-b")]
+        settings = {"shared_preload_libraries": "pg_stat_statements"}
+        timescale = {"shared_preload_libraries": "timescaledb"}
+        readings = Path(self.root.name) / "timescale"
+        fixture = Path(__file__).resolve().parents[1] / "extensions/pg19-timescaledb.sql"
+        with postgamma.Database(readings, settings=timescale) as database, \
+                postgamma.Database(Path(self.root.name) / "timescale-peer", settings=timescale) as peer:
+            database.execute(fixture.read_text(encoding="utf-8"))
+            self.assertEqual(peer.execute("SELECT to_regclass('pg19_readings')").fetchone(), (None,))
+            peer.execute("CREATE EXTENSION timescaledb")
+            self.assertEqual(peer.execute("SELECT count(*) FROM timescaledb_information.hypertables").fetchone(), (0,))
+            self.assertEqual(database.execute("SELECT sum(value) FROM pg19_readings").fetchone(), (3,))
+            with self.assertRaises(postgamma.DatabaseError) as job:
+                database.execute("CALL run_job(3)")
+            self.assertEqual(job.exception.sqlstate, "0A000")
+            self.assertIn('"apache" license', str(job.exception))
+        with postgamma.Database(readings, mode=postgamma.OpenMode.OPEN_EXISTING, settings=timescale) as database:
+            self.assertEqual(database.execute("SELECT count(*) FROM show_chunks('pg19_readings')").fetchone(), (1,))
+        query = "SELECT sum(n) AS pg19_stats_sum FROM generate_series(1, 10) AS series(n)"
+        calls = ("SELECT calls FROM pg_stat_statements WHERE query LIKE "
+                 "'SELECT sum(n) AS pg19_stats_sum FROM generate_series(%'")
+        with postgamma.Database(paths[0], settings=settings) as first, \
+                postgamma.Database(paths[1], settings=settings) as second:
+            for database in (first, second):
+                database.execute("CREATE EXTENSION pg_stat_statements")
+                database.execute(query)
+            first.execute(query)
+            for database, path, expected in zip((first, second), paths, (2, 1)):
+                self.assertEqual(database.execute(calls).fetchall(), [(expected,)])
+                self.assertTrue((path / "pg_stat_tmp/pgss_query_texts.stat").is_file())
+        for path, expected in zip(paths, (2, 1)):
+            self.assertTrue((path / "pg_stat/pg_stat_statements.stat").is_file())
+            with postgamma.Database(path, mode=postgamma.OpenMode.OPEN_EXISTING) as inactive_db:
+                self.assertEqual(inactive_db.execute("SHOW shared_preload_libraries").fetchone(), ("",))
+                with self.assertRaises(postgamma.DatabaseError) as inactive:
+                    inactive_db.execute(calls)
+                self.assertEqual(inactive.exception.sqlstate, "55000")
+            with postgamma.Database(path, mode=postgamma.OpenMode.OPEN_EXISTING, settings=settings) as reopened:
+                self.assertEqual(reopened.execute(calls).fetchall(), [(expected,)])
 
 
 class ScenarioResult(unittest.TextTestResult):

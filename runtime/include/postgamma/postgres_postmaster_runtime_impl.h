@@ -28,6 +28,7 @@
 #include "postgamma/postmaster_control_runtime.h"
 #include "postgamma/postgres_checkpoint_runtime.h"
 #include "utils/guc_tables.h"
+#include "utils/varlena.h"
 
 
 static char PostgammaPostmasterControlEventTag;
@@ -338,18 +339,55 @@ postgamma_postmaster_apply_embedded_defaults(void)
 }
 
 
+/* Use PostgreSQL's library list syntax and accept only bundled opt-in modules. */
+static bool
+postgamma_postmaster_preload_allowed(const char *value)
+{
+	char	   *copy = pstrdup(value);
+	List	   *libraries = NIL;
+	ListCell   *cell;
+	bool		statistics = false;
+	bool		timescale = false;
+	bool		valid = SplitDirectoriesString(copy, ',', &libraries);
+
+	foreach(cell, libraries)
+	{
+		const char *name = lfirst(cell);
+
+		if (strcmp(name, "pg_stat_statements") == 0 && !statistics)
+			statistics = true;
+		else if (strcmp(name, "timescaledb") == 0 && !timescale)
+			timescale = true;
+		else
+			valid = false;
+	}
+	list_free_deep(libraries);
+	pfree(copy);
+	return valid && (statistics || timescale) && strchr(value, '/') == NULL;
+}
+
+
 static void
 postgamma_postmaster_enforce_safety_setting(
 	const PostgammaEmbeddedSetting *setting)
 {
 	struct config_generic *record;
 	char	   *actual;
+	const char *required = setting->value;
 
 	record = find_option(setting->name, false, false, ERROR);
 	if (record == NULL)
 		postgamma_postmaster_control_error("safety-setting lookup", ENOENT);
 	actual = ShowGUCOption(record, true);
-	if (strcmp(actual, setting->value) != 0 &&
+	/* initdb persists its settings in postgresql.conf. Only the current
+	 * application's startup argument enables a module on this open. */
+	if (strcmp(setting->name, "shared_preload_libraries") == 0 &&
+		actual[0] != '\0' && postgamma_postmaster_preload_allowed(actual))
+	{
+		if (record->source == PGC_S_ARGV)
+			required = actual;
+	}
+	else if (strcmp(actual, required) != 0 &&
 		record->source > PGC_S_DYNAMIC_DEFAULT)
 	{
 		if (record->sourcefile != NULL)
@@ -360,7 +398,7 @@ postgamma_postmaster_enforce_safety_setting(
 					 errdetail("Value \"%s\" came from %s at \"%s\" line %d; embedded mode requires \"%s\".",
 							   actual, GucSource_Names[record->source],
 							   record->sourcefile, record->sourceline,
-							   setting->value)));
+							   required)));
 		else
 			ereport(FATAL,
 					(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
@@ -368,12 +406,12 @@ postgamma_postmaster_enforce_safety_setting(
 							setting->name),
 					 errdetail("Value \"%s\" came from %s; embedded mode requires \"%s\".",
 							   actual, GucSource_Names[record->source],
-							   setting->value)));
+							   required)));
 	}
-	pfree(actual);
 	SetConfigOption(
-		setting->name, setting->value,
+		setting->name, required,
 		PGC_POSTMASTER, PGC_S_OVERRIDE);
+	pfree(actual);
 }
 
 

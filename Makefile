@@ -853,14 +853,27 @@ EMBEDDED_KERNEL_INITDB_LINK_REPORT := \
 	$(EMBEDDED_KERNEL_REPORT_DIR)/private-initdb-link.json
 EMBEDDED_KERNEL_PRODUCT_BOOTSTRAP_OBJECT := \
 	$(EMBEDDED_KERNEL_C_DIR)/postgres_bootstrap_bridge.o
-EMBEDDED_KERNEL_STATIC_MODULE_MANIFEST := \
-	$(ROOT)/manifests/extensions/embedded-static.json
+EMBEDDED_EXTENSIONS ?= standard
+EMBEDDED_KERNEL_STATIC_MODULE_MANIFEST := $(EMBEDDED_KERNEL_BUILD)/static-modules/manifest.json
 EMBEDDED_KERNEL_STATIC_RESOURCE_INPUTS := $(sort $(wildcard \
 	postgres/src/pl/plpgsql/src/plpgsql.control \
 	postgres/src/pl/plpgsql/src/plpgsql--1.0.sql \
 	third_party/pgvector/vector.control \
 	third_party/pgvector/sql/vector.sql \
 	tests/embedded/release/sdk_extension/*))
+ifeq ($(EMBEDDED_EXTENSIONS),pg19)
+EMBEDDED_HINT_OBJECT := $(BUILD_DIR)/pg_hint_plan/pg_hint_plan.o
+EMBEDDED_TS_OBJECTS := $(foreach ext,timescaledb timescaledb_versioned,$(BUILD_DIR)/$(ext)/$(ext).o)
+EMBEDDED_EXTERNAL_MODULE_ARGS := $(foreach obj,$(EMBEDDED_HINT_OBJECT) $(EMBEDDED_TS_OBJECTS),--module-object "$(basename $(notdir $(obj)))=$(obj)")
+TIMESCALE_BUILD_INPUTS := buildsys/timescaledb.py $(wildcard extensions/timescaledb/*) \
+    third_party/timescaledb/version.config
+PGMQ_RESOURCE_INPUTS := third_party/pgmq/LICENSE third_party/pgmq/pgmq-extension/pgmq.control \
+	$(wildcard third_party/pgmq/pgmq-extension/sql/*.sql) buildsys/package_pgmq.py $(TIMESCALE_BUILD_INPUTS)
+EMBEDDED_KERNEL_STATIC_RESOURCE_INPUTS += $(foreach ext,pg_trgm hstore btree_gist citext unaccent pg_stat_statements,\
+	$(wildcard postgres/contrib/$(ext)/*.control postgres/contrib/$(ext)/*.sql)) postgres/contrib/unaccent/unaccent.rules
+EMBEDDED_KERNEL_STATIC_RESOURCE_INPUTS += $(wildcard third_party/pg_hint_plan/*.sql \
+	third_party/pg_hint_plan/*.control third_party/pg_hint_plan/COPYRIGHT*)
+endif
 EMBEDDED_KERNEL_STATIC_MODULE_DIR := $(EMBEDDED_KERNEL_BUILD)/static-modules
 EMBEDDED_KERNEL_STATIC_MODULE_OBJECT := \
 	$(EMBEDDED_KERNEL_STATIC_MODULE_DIR)/embedded-static-modules.o
@@ -2415,6 +2428,10 @@ $(PGVECTOR_CONTRACT_EVIDENCE): $(PGVECTOR_OBJECT) \
 		--object "$(PGVECTOR_OBJECT)" --nm "$(NM)" \
 		--output "$@"
 
+.PHONY: check-extension-selection
+$(EMBEDDED_KERNEL_STATIC_MODULE_MANIFEST): check-extension-selection
+	@$(PYTHON) buildsys/contrib_modules.py --root "$(ROOT)" --profile "$(EMBEDDED_EXTENSIONS)" --output "$@"
+
 pgvector-state-check: $(PGVECTOR_STATE_REPORT)
 
 pgvector-contract-check: $(PGVECTOR_CONTRACT_EVIDENCE)
@@ -2424,7 +2441,7 @@ $(EMBEDDED_KERNEL_STATIC_MODULE_OBJECT) \
 		$(EMBEDDED_KERNEL_STATIC_MODULE_REPORT) &: \
 		$(EMBEDDED_KERNEL_STATIC_MODULE_MANIFEST) \
 		$(EMBEDDED_SDK_PROBE_EXTENSION_OBJECT) \
-		$(PGVECTOR_OBJECT) $(PGVECTOR_CONTRACT_EVIDENCE) \
+		$(PGVECTOR_OBJECT) $(PGVECTOR_CONTRACT_EVIDENCE) $(EMBEDDED_HINT_OBJECT) $(EMBEDDED_TS_OBJECTS) \
 		$(EMBEDDED_BOOTSTRAP_LINK_DATABASE) \
 		buildsys/bundle_embedded_static_modules.py
 	@$(PYTHON) buildsys/bundle_embedded_static_modules.py \
@@ -2434,6 +2451,7 @@ $(EMBEDDED_KERNEL_STATIC_MODULE_OBJECT) \
 		--module-object \
 			"postgamma_sdk_probe=$(EMBEDDED_SDK_PROBE_EXTENSION_OBJECT)" \
 		--module-object "pgvector=$(PGVECTOR_OBJECT)" \
+		$(EMBEDDED_EXTERNAL_MODULE_ARGS) \
 		--compiler "$(CC)" --objcopy "$(OBJCOPY)" --nm "$(NM)" \
 		--output "$(EMBEDDED_KERNEL_STATIC_MODULE_OBJECT)" \
 		--facts "$(EMBEDDED_KERNEL_STATIC_MODULE_FACTS)" \
@@ -2863,12 +2881,17 @@ logical-management-full-check: c-api-full-check logical-release-evidence-check
 
 $(EMBEDDED_RELEASE_INSTALL_STAMP): \
 		$(EMBEDDED_BOOTSTRAP_LINK_DATABASE) $(EMBEDDED_BOOTSTRAP_GENERATED_SUPPORT) \
+		$(EMBEDDED_KERNEL_STATIC_MODULE_MANIFEST) $(PGMQ_RESOURCE_INPUTS) \
 		$(POSTGRES_ADAPTER) $(POSTGRES_EMBEDDED_ADAPTER)
 	@$(PYTHON) buildsys/reset_directory.py \
 		--path "$(EMBEDDED_RELEASE_INSTALL_ROOT)" --within "$(BUILD_DIR)"
 	@mkdir -p "$(EMBEDDED_RELEASE_INSTALL_ROOT)"
 	@$(MAKE) -C "$(EMBEDDED_PG_BUILD)" install \
 		DESTDIR="$(EMBEDDED_RELEASE_INSTALL_ROOT)"
+ifeq ($(EMBEDDED_EXTENSIONS),pg19)
+	@$(PYTHON) buildsys/package_pgmq.py --root "$(ROOT)" --install-root "$(EMBEDDED_RELEASE_INSTALL_ROOT)"
+	@$(PYTHON) buildsys/timescaledb.py --root "$(ROOT)" --install-root "$(EMBEDDED_RELEASE_INSTALL_ROOT)"
+endif
 	@touch "$@"
 
 $(EMBEDDED_RELEASE_RESOURCE_RECEIPT): \
@@ -3035,7 +3058,7 @@ $(EMBEDDED_RELEASE_EVIDENCE): \
 		--sanitizers "$(EMBEDDED_API_RELEASE_SANITIZER_EVIDENCE)" \
 		--portability "$(EMBEDDED_API_RELEASE_PORTABILITY_EVIDENCE)" \
 		--canary-workflow "$(EMBEDDED_RELEASE_CANARY_WORKFLOW)" \
-		--input "$(EMBEDDED_KERNEL_STATIC_MODULE_MANIFEST)" \
+		--static-manifest "$(EMBEDDED_KERNEL_STATIC_MODULE_MANIFEST)" \
 		--input "$(EMBEDDED_CONFORMANCE_CORPUS)" \
 		--input "$(EMBEDDED_RELEASE_EXTENSION_HEADER)" \
 		--output "$@"
@@ -4976,6 +4999,32 @@ upgrade-audit:
 		--ref "$(PG_REF)" \
 		--make "$(MAKE)" \
 		--jobs "$(JOBS)"
+
+$(BUILD_DIR)/pg_hint_plan/pg_hint_plan.o: $(wildcard third_party/pg_hint_plan/*.[chl])
+ifneq ($(EMBEDDED_TS_OBJECTS),)
+$(EMBEDDED_TS_OBJECTS): $(TIMESCALE_BUILD_INPUTS)
+endif
+$(BUILD_DIR)/pg_hint_plan/pg_hint_plan.o $(EMBEDDED_TS_OBJECTS): $(POSTGAMMA_STATE_INVENTORY) $(BACKEND_STATE_RUNTIME_STAMP) \
+		buildsys/build_external_module.py buildsys/generate_extension_state_plan.py buildsys/apply_replacements.py \
+		$(wildcard manifests/ownership/extensions/*.json manifests/domains/*.json) \
+		$(BACKEND_STATE_OWNERSHIP) extensions/wasm-contrib/state.h \
+		$(GUC_TRANSFORM_MANIFEST) $(EMBEDDED_BOOTSTRAP_GENERATED_SUPPORT) \
+		| embedded-pg-generated-headers
+	@$(PYTHON) buildsys/build_external_module.py --module "$(basename $(notdir $@))" --cc "$(CC)" \
+		--cflags="$(POSTGAMMA_EMBEDDED_C_CFLAGS) $(POSTGAMMA_ARTIFACT_PATH_MAP_CFLAGS)" \
+		--pg-source "$(PG_SOURCE)" --pg-build "$(EMBEDDED_PG_BUILD)" \
+		--generated "$(EMBEDDED_BOOTSTRAP_GENERATED_SOURCE)" \
+		--inventory "$(POSTGAMMA_STATE_INVENTORY)" --backend-policy "$(BACKEND_STATE_OWNERSHIP)" \
+		--runtime "$(BACKEND_STATE_RUNTIME_STAMP)" --gucs "$(GUC_TRANSFORM_MANIFEST)" \
+		--output "$@"
+
+.PHONY: pg-hint-plan-probe
+pg-hint-plan-probe: $(BUILD_DIR)/pg_hint_plan/pg_hint_plan.o
+	@$(CC) -shared "$<" -o "$(BUILD_DIR)/pg_hint_plan/pg_hint_plan.so"
+
+.PHONY: pgmq-package
+pgmq-package: source-init
+	$(PYTHON) "$(ROOT)/buildsys/package_pgmq.py" --root "$(ROOT)" --output "$(BUILD_DIR)/packages/pgmq.tar.gz"
 
 source-init:
 	@$(PYTHON) buildsys/prepare_sources.py --root "$(ROOT)"

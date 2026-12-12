@@ -51,7 +51,8 @@ def run_suite(config, profile, longjmp, candidate=False, platform_checks=False, 
         f'WASM_PROFILE={config.profile_path}',
         f'WASM_TARGET={config.target}',f'WASM_MODE={config.mode}',f'JOBS={config.jobs}',
         f'WASM_LONGJMP={longjmp}', 'WASM_SQL_SCENARIO=all', 'WASM_STORAGE_SCENARIO=storage-all',
-        'WASM_VECTOR_SCENARIO=vector-all','WASM_EXTENSIONS=none','WASM_PACKAGE_EXTENSIONS=standard']
+        'WASM_VECTOR_SCENARIO=vector-all','WASM_EXTENSIONS=none',
+        'WASM_PACKAGE_EXTENSIONS=' + env.get('WASM_PACKAGE_EXTENSIONS', env.get('EMBEDDED_EXTENSIONS', 'standard'))]
     assignments += ['WASM_PGLITE_ENGINES=' + ('chromium,firefox,webkit' if profile == 'weekly' else 'chromium'),
                     'WASM_PGLITE_STORAGE=' + ('ephemeral,opfs' if profile == 'weekly' else 'ephemeral')]
     if candidate: assignments.append('POSTGRES_CANDIDATE_PROBE=1')

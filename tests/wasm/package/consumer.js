@@ -18,8 +18,10 @@ try {
     const name = 'package-' + crypto.randomUUID(), start = performance.now();
     stage('open');
     const storage = persistent ? {type: 'opfs', name} : undefined;
+    const timescaleDB = Boolean(manifest.extensions.timescaledb);
     const opening = new AbortController();
-    const db = await Database.open({storage, signal: opening.signal});
+    const db = await Database.open({storage, signal: opening.signal, timescaleDB,
+      statementStatistics: Boolean(manifest.extensions.pg_stat_statements)});
     opening.abort(); // Once open resolves, later cancellation must leave the DB usable.
     checks.push('open-signal-lifetime-api');
     timings.createMs = performance.now() - start;
@@ -98,12 +100,56 @@ try {
     const large = 'p'.repeat(5 * 1024 * 1024);
     assert(scalar(await a.query('SELECT $1::text', {parameters: [{typeOid: 25, value: large}]})) === large, 'Installed large-value contract');
     checks.push('script-api', 'notification-api', 'large-value-api');
-    if (manifest.extensions.pg_trgm && manifest.extensions.hstore) {
-      stage('contrib');
-      await a.exec('CREATE EXTENSION pg_trgm; CREATE EXTENSION hstore');
+    if (Object.keys(manifest.extensions).some(name => name !== 'pgvector')) stage('contrib');
+    if (manifest.extensions.pg_trgm) {
+      await a.exec('CREATE EXTENSION pg_trgm');
       assert(scalar(await a.query("SELECT 'test1' % 'test'")) === 't', 'Installed pg_trgm');
+      checks.push('pg-trgm-api');
+    }
+    if (manifest.extensions.hstore) {
+      await a.exec('CREATE EXTENSION hstore');
       assert(scalar(await b.query("SELECT 'name=>雪'::hstore->'name'")) === '雪', 'Installed hstore');
-      checks.push('pg-trgm-api', 'hstore-api');
+      checks.push('hstore-api');
+    }
+    if (manifest.extensions.btree_gist) {
+      await a.exec('CREATE EXTENSION btree_gist; CREATE TABLE package_gist(v integer); CREATE INDEX ON package_gist USING gist(v); INSERT INTO package_gist VALUES (4),(9)');
+      assert(scalar(await b.query('SELECT v FROM package_gist ORDER BY v <-> 5 LIMIT 1')) === '4', 'Installed btree_gist');
+      checks.push('btree-gist-api');
+    }
+    if (manifest.extensions.citext) {
+      await a.exec('CREATE EXTENSION citext');
+      assert(scalar(await b.query("SELECT 'Alice'::citext = 'aLiCe'::citext")) === 't', 'Installed citext');
+      checks.push('citext-api');
+    }
+    if (manifest.extensions.unaccent) {
+      await a.exec('CREATE EXTENSION unaccent');
+      assert(scalar(await b.query("SELECT unaccent('Hôtel')")) === 'Hotel', 'Installed unaccent dictionary');
+      checks.push('unaccent-api');
+    }
+    if (manifest.extensions.pgmq) {
+      await a.exec("CREATE EXTENSION pgmq; SELECT pgmq.create('package_jobs'); SELECT pgmq.send('package_jobs', '42'::jsonb)");
+      assert(scalar(await b.query("SELECT message::text FROM pgmq.read('package_jobs', 0, 1)")) === '42', 'Installed PGMQ queue');
+      checks.push('pgmq-api');
+    }
+    if (manifest.extensions.pg_stat_statements) {
+      await a.exec('CREATE EXTENSION pg_stat_statements');
+      for (const c of [a, b]) await c.query('SELECT sum(id) AS pg19_package_sum FROM package_rows');
+      assert(scalar(await b.query("SELECT calls FROM pg_stat_statements WHERE query = 'SELECT sum(id) AS pg19_package_sum FROM package_rows'")) === '2',
+        'Installed statistics collect from both sessions');
+      checks.push('pg-stat-statements-api');
+    }
+    if (timescaleDB) {
+      await a.exec("CREATE EXTENSION timescaledb; CREATE TABLE package_ticks(t timestamptz NOT NULL); SELECT create_hypertable('package_ticks', by_range('t', interval '1 day')); INSERT INTO package_ticks VALUES ('2026-01-01'),('2026-01-03')");
+      assert(scalar(await b.query("SELECT count(*) FROM show_chunks('package_ticks')")) === '2',
+        'Installed TimescaleDB routes both chunks');
+      checks.push('timescaledb-api');
+    }
+    if (manifest.extensions.pg_hint_plan) {
+      await a.exec("LOAD 'pg_hint_plan'");
+      assert(scalar(await a.query('SHOW pg_hint_plan.enable_hint')) === 'on' &&
+        scalar(await b.query("SELECT current_setting('pg_hint_plan.enable_hint', true)")) === null,
+        'Installed hint module loads per session');
+      checks.push('pg-hint-plan-api');
     }
     if (manifest.extensions.pgvector) {
       stage('vector');
@@ -148,15 +194,25 @@ try {
     await Promise.all(connections.map(c => c.close()));
     const logicalChunks = [];
     await db.dumpLogical(new WritableStream({write(bytes) {logicalChunks.push(bytes);}}));
+    if (timescaleDB) {
+      const control = await db.connect();
+      try {await control.query('SELECT timescaledb_pre_restore()');}
+      finally {await control.close();}
+    }
     await db.restoreLogical(new Blob(logicalChunks), {clean: true});
     const restored = await db.connect();
+    if (timescaleDB) {
+      await restored.query('SELECT timescaledb_post_restore()');
+      const result = await restored.query("SELECT count(*), (SELECT count(*) FROM show_chunks('package_ticks')), count(DISTINCT time_bucket('1 day', t)) FROM package_ticks");
+      assert(result[0].rows[0].join(',') === '2,2,2', 'Restored TimescaleDB rows, chunks and time buckets');
+    }
     assert(scalar(await restored.query('SELECT id FROM package_rows')) === '9223372036854775807', 'Installed logical dump/restore preserves exact values');
     await restored.close(); checks.push('logical-backup-api');
     stage('close');
     metrics.push(await db.close());
     const reopen = performance.now();
     stage('reopen');
-    const again = await Database.open({create: !persistent, storage,
+    const again = await Database.open({create: !persistent, storage, timescaleDB,
       assetBase: new URL('./node_modules/@postgamma/wasm/', location.href)});
     timings.reopenMs = performance.now() - reopen;
     const c = await again.connect();
@@ -171,10 +227,13 @@ try {
     }
     await c.close();
     stage('archive');
-    const clone = await again.clone(); metrics.push(await again.close());
+    const clone = await again.clone({timescaleDB}); metrics.push(await again.close());
     const copied = await clone.connect();
     assert(persistent ? scalar(await copied.query('SELECT count(*) FROM package_rows')) === '1' :
       scalar(await copied.query("SELECT to_regclass('package_rows')::text")) === null, 'Installed archive/restore/clone API');
+    if (persistent && timescaleDB) {
+      assert(scalar(await copied.query("SELECT count(*) FROM show_chunks('package_ticks')")) === '2', 'Cloned TimescaleDB chunks');
+    }
     await copied.close(); metrics.push(await clone.close()); checks.push('archive-api');
     checks.push(persistent ? 'opfs-reopen-relocated-assets' : 'ephemeral-reopen-relocated-assets');
     assert(metrics.every(m => m.peakThreads <= 15 && m.peakMemory <= 536870912 &&

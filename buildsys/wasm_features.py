@@ -98,6 +98,14 @@ def matrix(config, longjmp, scenario, extensions, engines):
                         required = {'contrib-extension-ddl-rollback', 'contrib-pg-trgm-gin', 'contrib-pg-trgm-gist',
                             'contrib-hstore-gin', 'contrib-null-unicode', 'contrib-four-session-guc-isolation',
                             'contrib-local-guc-rollback', 'contrib-session-reuse', 'contrib-opfs-reopen', 'contrib-archive-roundtrip'}
+                        if {'pg_trgm', 'hstore', 'btree_gist', 'citext', 'unaccent', 'pgmq'} <= set(extensions):
+                            required.update(('pg19-extensions-ephemeral', 'pg19-extensions-opfs', 'pg19-extensions-reopen'))
+                        if 'pg_stat_statements' in extensions:
+                            required.add('pg-stat-statements-opt-in')
+                        if 'timescaledb' in extensions:
+                            required.update(('timescaledb-ephemeral', 'timescaledb-opfs', 'timescaledb-reopen'))
+                        if 'pg_hint_plan' in extensions:
+                            required.add('pg-hint-plan-session')
                         if not required <= set(row['probe']['checks']): raise WasmError('Missing contrib checks')
                     if scenario == 'parallel':
                         required = {'parallel-two-workers', 'parallel-leader-excluded',

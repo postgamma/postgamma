@@ -672,10 +672,10 @@ prove_extension_isolation(InstanceFixture fixtures[INSTANCE_COUNT])
 		}
 		if (!execute_value(
 				fixture->connections[0],
-				"SELECT count(*)::text FROM generate_series(1, 17) "
+				"SELECT count(*)::text FROM generate_series(1, 18) "
 				"AS scenarios(scenario) WHERE "
 				"postgamma_sdk_probe_descriptor_rejected(scenario)",
-				"17"))
+				"18"))
 			return false;
 	}
 	if (!execute_value(

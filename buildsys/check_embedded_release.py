@@ -18,6 +18,7 @@ from check_c_api_release import (
     unique_entries,
 )
 from check_multi_instance import REQUIRED_MARKER_VALUES
+from bundle_embedded_static_modules import read_json, validate_manifest
 
 
 BASELINE_KIND = "postgamma.c-abi-release-baseline"
@@ -294,11 +295,11 @@ def positive_integer(value: Any, label: str) -> int:
     return value
 
 
-def validate_static_module_summary(extensions: dict[str, Any]) -> None:
+def validate_static_module_summary(extensions, modules) -> None:
     """Check the native bundle inventory, including built-in conversions."""
-    require(extensions, "bundle.module_count", 5)
-    require(extensions, "bundle.sdk_module_count", 2)
-    require(extensions, "bundle.registered_symbol_count", 246)
+    require(extensions, "bundle.module_count", len(modules))
+    require(extensions, "bundle.sdk_module_count", sum(m["sdk_contract"] for m in modules))
+    require(extensions, "bundle.registered_symbol_count", sum(len(m["symbols"]) for m in modules))
 
 
 def validate_product_evidence(
@@ -313,6 +314,7 @@ def validate_product_evidence(
     static_sdk: dict[str, Any],
     sanitizers: dict[str, Any],
     portability: dict[str, Any],
+    modules: list[dict[str, Any]],
 ) -> dict[str, Any]:
     for document, kind, label in (
         (multi, MULTI_KIND, "multi-instance"),
@@ -406,7 +408,7 @@ def validate_product_evidence(
         require(conformance, f"candidate_host_safety.{field}", 0)
 
     require(extensions, "postgresql_major", 19)
-    validate_static_module_summary(extensions)
+    validate_static_module_summary(extensions, modules)
     require(extensions, "ast.translation_units", 20)
     require(extensions, "ast.mutable_static_candidates", 16)
     require(extensions, "ast.virtualized_role_candidates", 16)
@@ -426,7 +428,7 @@ def validate_product_evidence(
 
     require(resources, "postgresql_major", 19)
     require(resources, "deterministic_rebuilds", 2)
-    require(resources, "declared_extension_resources", 7)
+    require(resources, "declared_extension_resources", sum(len(m["resources"]) for m in modules))
     require(resources, "pack.absolute_logical_paths", 0)
     require(resources, "pack.missing_files", 0)
     require(resources, "pack.extra_files", 0)
@@ -552,6 +554,7 @@ def main() -> int:
     parser.add_argument("--sanitizers", required=True, type=Path)
     parser.add_argument("--portability", required=True, type=Path)
     parser.add_argument("--canary-workflow", required=True, type=Path)
+    parser.add_argument("--static-manifest", required=True, type=Path)
     parser.add_argument("--input", action="append", default=[], type=Path)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
@@ -576,6 +579,7 @@ def main() -> int:
                 "sanitizers",
                 "portability",
                 "canary_workflow",
+                "static_manifest",
             )
         }
         extra_inputs = [path.resolve(strict=True) for path in args.input]
@@ -620,6 +624,7 @@ def main() -> int:
             documents["static_sdk"],
             documents["sanitizers"],
             documents["portability"],
+            validate_manifest(read_json(paths["static_manifest"]))["modules"],
         )
         canary = validate_canary_contract(paths["canary_workflow"])
         write_json(

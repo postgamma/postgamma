@@ -463,6 +463,9 @@ postgamma_sdk_probe_descriptor_rejected(PG_FUNCTION_ARGS)
 			candidate.resources = single_resource;
 			candidate.resource_count = 1;
 			break;
+		case 18:
+			candidate.capabilities |= PGMEX_CAP_BACKGROUND_WORKER;
+			break;
 		default:
 			PG_RETURN_BOOL(false);
 	}
