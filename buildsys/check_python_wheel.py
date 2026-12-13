@@ -52,6 +52,7 @@ EXPECTED_SCENARIOS = {
     "test_15_asyncio_waitables_parallelism_and_cancellation": "asyncio_waitables",
     "test_16_bundled_pgvector": "bundled_pgvector",
     "test_17_connection_close_timeout_retry": "shared_lifecycle",
+    "test_18_extension_activation": "shared_lifecycle",
 }
 ALLOWED_KERNEL_DEPENDENCIES = {
     "ld-linux-x86-64.so.2",

@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -137,6 +138,24 @@ class HostToolsTests(unittest.TestCase):
                 with self.assertRaisesRegex(tools.WasmError, "overlay mismatch"):
                     host.linker_identity(config)
 
+    def test_refresh_preserves_running_cmake(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            config = self.config(Path(temporary))
+            pin = config.profile["legacy_linux_tools"]["cmake"]
+            archive = config.deps / "host-tools/downloads" / pin["filename"]
+            archive.parent.mkdir(parents=True)
+            with zipfile.ZipFile(archive, "w") as wheel:
+                wheel.write(shutil.which("cat"), "cmake/data/bin/cmake")
+            pin["sha256"] = tools.digest(archive)
+            executable = host.cmake_tool(config)
+            with subprocess.Popen([executable], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as running:
+                try:
+                    self.assertEqual(host.cmake_tool(config), executable)
+                finally:
+                    output, _ = running.communicate(b"verified contents")
+            self.assertEqual(output, b"verified contents")
+            self.assertEqual(running.returncode, 0)
+
     def test_missing_linker_runtime_fails_read_only_without_installation(self):
         with tempfile.TemporaryDirectory() as temporary:
             config = self.config(Path(temporary))
@@ -161,7 +180,7 @@ class HostToolsTests(unittest.TestCase):
             archive.write_bytes(b"corrupt bytes")
             with self.assertRaisesRegex(tools.WasmError, "checksum mismatch"):
                 host.download(pin, cache)
-            self.assertFalse((cache / (archive.name + ".partial")).exists())
+            self.assertEqual(list(cache.glob("*.partial")), [])
 
 
 if __name__ == "__main__":

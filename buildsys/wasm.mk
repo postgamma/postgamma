@@ -156,7 +156,7 @@ wasm-archive-check:
 	@$(PYTHON) "$(ROOT)/buildsys/wasm_features.py" $(POSTGAMMA_WASM_ARGS) --scenario archive --engines "$(WASM_FEATURE_ENGINES)"
 
 wasm-contrib-check:
-	@$(PYTHON) "$(ROOT)/buildsys/wasm_features.py" $(POSTGAMMA_WASM_ARGS) --scenario contrib --engines "$(WASM_FEATURE_ENGINES)"
+	@$(PYTHON) "$(ROOT)/buildsys/wasm_features.py" $(POSTGAMMA_WASM_ARGS) --scenario contrib --extensions "$(EMBEDDED_EXTENSIONS)" --engines "$(WASM_FEATURE_ENGINES)"
 
 wasm-parallel-check:
 	@$(PYTHON) "$(ROOT)/buildsys/wasm_features.py" $(POSTGAMMA_WASM_ARGS) --scenario parallel --engines "$(WASM_FEATURE_ENGINES)"
@@ -230,7 +230,7 @@ wasm-vector-serve:
 	@$(PYTHON) "$(ROOT)/buildsys/wasm_sql.py" serve $(POSTGAMMA_WASM_ARGS) --scenario vector-example
 
 .PHONY: wasm-package wasm-package-check
-WASM_PACKAGE_EXTENSIONS ?= standard
+WASM_PACKAGE_EXTENSIONS ?= $(EMBEDDED_EXTENSIONS)
 wasm-package:
 	@$(PYTHON) "$(ROOT)/buildsys/wasm_package.py" build $(POSTGAMMA_WASM_ARGS) --extensions "$(WASM_PACKAGE_EXTENSIONS)"
 

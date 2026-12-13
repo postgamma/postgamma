@@ -34,14 +34,15 @@ class EmbeddedReleaseTests(unittest.TestCase):
             "sdk_module_count": sum(bool(module["sdk_contract"]) for module in modules),
             "registered_symbol_count": sum(len(module["symbols"]) for module in modules),
         }
-        validate_static_module_summary({"bundle": counts})
+        self.assertEqual(list(counts.values()), [5, 2, 246])
+        validate_static_module_summary({"bundle": counts}, modules)
         for field in counts:
             for delta in (-1, 1):
                 with self.subTest(field=field, delta=delta):
                     changed = dict(counts)
                     changed[field] += delta
                     with self.assertRaises(ReleaseCheckError):
-                        validate_static_module_summary({"bundle": changed})
+                        validate_static_module_summary({"bundle": changed}, modules)
 
     def test_accepts_frozen_abi_metadata(self) -> None:
         baseline = load_document(ROOT / "manifests/api/c-abi-v1-4.json", BASELINE_KIND)

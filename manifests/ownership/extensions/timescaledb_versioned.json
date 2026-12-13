@@ -1,0 +1,923 @@
+{
+  "accessor": "postgamma_contrib_role_state_address",
+  "decisions": [
+    {
+      "id": "external:default_chunk_time_interval",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_cm_functions",
+      "owner": "role",
+      "rationale": "Hook chaining, module dispatch and initialization follow the logical backend."
+    },
+    {
+      "id": "external:ts_cm_functions_default",
+      "owner": "immutable",
+      "rationale": "The Apache kernel uses this compiled table or tag only for lookup and dispatch. No backend modifies its contents."
+    },
+    {
+      "id": "external:ts_debug_bgw_scheduler_exit_status",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_first_func_oid",
+      "owner": "role",
+      "rationale": "Cached OIDs, query callbacks and their backing memory refer to the connected database and backend."
+    },
+    {
+      "id": "external:ts_guc_auto_sparse_indexes",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_cagg_max_individual_materializations",
+      "owner": "immutable",
+      "rationale": "The pinned Apache release has no runtime reference or GUC registration for this symbol."
+    },
+    {
+      "id": "external:ts_guc_cagg_refresh_stats_level",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_cagg_rewrites_debug_info",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_compress_truncate_behaviour",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_compression_batch_size_limit",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_compression_enable_compressor_batch_limit",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_debug_compression_path_info",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_debug_enable_columnarscan",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_debug_require_batch_sorted_merge",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_debug_skip_scan_info",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_debug_toast_tuple_target",
+      "owner": "immutable",
+      "rationale": "The pinned Apache release has no runtime reference or GUC registration for this symbol."
+    },
+    {
+      "id": "external:ts_guc_direct_compress_copy_tuple_sort_limit",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_direct_compress_insert_tuple_sort_limit",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_direct_compress_segmentby_batch_size_limit",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_direct_compress_segmentby_min_rows",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_aic_compression",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_bool_compression",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_bulk_decompression",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_cagg_reorder_groupby",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_cagg_rewrites",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_cagg_sort_pushdown",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_cagg_watermark_constify",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_cagg_window_functions",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_chunk_append",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_chunk_auto_publication",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_chunk_skipping",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_chunkwise_aggregation",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_columnar_scan_filter_pushdown",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_columnarindexscan",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_columnarscan_metadata_only",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_composite_bloom_indexes",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_compressed_direct_batch_delete",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_compressed_merge",
+      "owner": "immutable",
+      "rationale": "The pinned Apache release has no runtime reference or GUC registration for this symbol."
+    },
+    {
+      "id": "external:ts_guc_enable_compressed_skip_scan",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_compression_indexscan",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_compression_ratio_warnings",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_compression_wal_markers",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_constraint_aware_append",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_constraint_exclusion",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_decompression_sorted_merge",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_deferred_chunk_append",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_delete_after_compression",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_deprecation_warnings",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_direct_compress_auto_segmentby",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_direct_compress_copy",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_direct_compress_copy_client_sorted",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_direct_compress_copy_sort_batches",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_direct_compress_insert",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_direct_compress_insert_client_sorted",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_direct_compress_insert_sort_batches",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_direct_compress_on_cagg_refresh",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_dml_bloom_filter",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_dml_decompression",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_dml_decompression_tuple_filtering",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_event_triggers",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_exclusive_locking_recompression",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_foreign_key_propagation",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_hypertable_expansion_for_dml",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_in_memory_recompression",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_job_execution_logging",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_merge_on_cagg_refresh",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_multikey_skip_scan",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_now_constify",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_null_compression",
+      "owner": "immutable",
+      "rationale": "The pinned Apache release has no runtime reference or GUC registration for this symbol."
+    },
+    {
+      "id": "external:ts_guc_enable_optimizations",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_ordered_append",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_osm_reads",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_parallel_chunk_append",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_partitioned_hypertables",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_qual_filtering",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_qual_propagation",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_rowlevel_compression_locking",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_runtime_exclusion",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_segmentwise_recompression",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_skip_scan",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_skip_scan_for_distinct_aggregates",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_sparse_index_bloom",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_tss_callbacks",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_uuid_compression",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_enable_vectorized_aggregation",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_license",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_max_cached_chunks_per_hypertable",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_max_open_chunks_per_insert",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_max_tuples_decompressed_per_dml",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_move_to_columnstore_tuple_sort_limit",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_read_legacy_bloom1_v1",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_restoring",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_scan_uncompressed_chunks",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_skip_cagg_invalidation",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_skip_scan_run_cost_multiplier",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_stats_max_chunks",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_use_custom_toaster",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "external:ts_last_func_oid",
+      "owner": "role",
+      "rationale": "Cached OIDs, query callbacks and their backing memory refer to the connected database and backend."
+    },
+    {
+      "id": "external:ts_sparse_index_common_keys",
+      "owner": "immutable",
+      "rationale": "The Apache kernel uses this compiled table or tag only for lookup and dispatch. No backend modifies its contents."
+    },
+    {
+      "id": "external:ts_sparse_index_source_names",
+      "owner": "immutable",
+      "rationale": "The Apache kernel uses this compiled table or tag only for lookup and dispatch. No backend modifies its contents."
+    },
+    {
+      "id": "external:ts_sparse_index_type_names",
+      "owner": "immutable",
+      "rationale": "The Apache kernel uses this compiled table or tag only for lookup and dispatch. No backend modifies its contents."
+    },
+    {
+      "id": "function_static:src/bgw/job.c:src/bgw/job.c:ts_get_mem_guard_callbacks:mem_guard_callback_ptr",
+      "owner": "role",
+      "rationale": "The timer, signal, scheduler or job bookkeeping belongs to the executing logical backend."
+    },
+    {
+      "id": "function_static:src/chunk.c:src/chunk.c:ts_chunk_id_from_relid:last_id",
+      "owner": "role",
+      "rationale": "Cached OIDs, query callbacks and their backing memory refer to the connected database and backend."
+    },
+    {
+      "id": "function_static:src/chunk.c:src/chunk.c:ts_chunk_id_from_relid:last_relid",
+      "owner": "role",
+      "rationale": "Cached OIDs, query callbacks and their backing memory refer to the connected database and backend."
+    },
+    {
+      "id": "function_static:src/init.c:src/init.c:_PG_init:init_done",
+      "owner": "role",
+      "rationale": "Hook chaining, module dispatch and initialization follow the logical backend."
+    },
+    {
+      "id": "function_static:src/ts_stats/ts_stats_segment.c:src/ts_stats/ts_stats_segment.c:ts_get_stats_chunk_segment:rendezvous_checked",
+      "owner": "role",
+      "rationale": "The registered connection providers, statistics mapping or active instrumentation values must follow the backend."
+    },
+    {
+      "id": "internal:src/bgw/job.c:src/bgw/job.c::job_entrypoint_function_name",
+      "owner": "role",
+      "rationale": "The timer, signal, scheduler or job bookkeeping belongs to the executing logical backend."
+    },
+    {
+      "id": "internal:src/bgw/job.c:src/bgw/job.c::scheduler_test_hook",
+      "owner": "role",
+      "rationale": "Hook chaining, module dispatch and initialization follow the logical backend."
+    },
+    {
+      "id": "internal:src/bgw/scheduler.c:src/bgw/scheduler.c::got_SIGHUP",
+      "owner": "role",
+      "rationale": "The timer, signal, scheduler or job bookkeeping belongs to the executing logical backend."
+    },
+    {
+      "id": "internal:src/bgw/scheduler.c:src/bgw/scheduler.c::jobs_list_needs_update",
+      "owner": "role",
+      "rationale": "The timer, signal, scheduler or job bookkeeping belongs to the executing logical backend."
+    },
+    {
+      "id": "internal:src/bgw/scheduler.c:src/bgw/scheduler.c::scheduled_jobs",
+      "owner": "role",
+      "rationale": "The timer, signal, scheduler or job bookkeeping belongs to the executing logical backend."
+    },
+    {
+      "id": "internal:src/bgw/scheduler.c:src/bgw/scheduler.c::scheduler_mctx",
+      "owner": "role",
+      "rationale": "The timer, signal, scheduler or job bookkeeping belongs to the executing logical backend."
+    },
+    {
+      "id": "internal:src/bgw/scheduler.c:src/bgw/scheduler.c::scratch_mctx",
+      "owner": "role",
+      "rationale": "The timer, signal, scheduler or job bookkeeping belongs to the executing logical backend."
+    },
+    {
+      "id": "internal:src/bgw/timer.c:src/bgw/timer.c::current_timer_implementation",
+      "owner": "role",
+      "rationale": "The timer, signal, scheduler or job bookkeeping belongs to the executing logical backend."
+    },
+    {
+      "id": "internal:src/cache.c:src/cache.c::pinned_caches",
+      "owner": "role",
+      "rationale": "Cached OIDs, query callbacks and their backing memory refer to the connected database and backend."
+    },
+    {
+      "id": "internal:src/cache.c:src/cache.c::pinned_caches_mctx",
+      "owner": "role",
+      "rationale": "Cached OIDs, query callbacks and their backing memory refer to the connected database and backend."
+    },
+    {
+      "id": "internal:src/cache_invalidate.c:src/cache_invalidate.c::bgw_proxy_table_oid",
+      "owner": "role",
+      "rationale": "Cached OIDs, query callbacks and their backing memory refer to the connected database and backend."
+    },
+    {
+      "id": "internal:src/cache_invalidate.c:src/cache_invalidate.c::hypertable_proxy_table_oid",
+      "owner": "role",
+      "rationale": "Cached OIDs, query callbacks and their backing memory refer to the connected database and backend."
+    },
+    {
+      "id": "internal:src/custom_type_cache.c:src/custom_type_cache.c::typeinfo",
+      "owner": "role",
+      "rationale": "Cached OIDs, query callbacks and their backing memory refer to the connected database and backend."
+    },
+    {
+      "id": "internal:src/event_trigger.c:src/event_trigger.c::ddl_commands_fmgrinfo",
+      "owner": "role",
+      "rationale": "Cached OIDs, query callbacks and their backing memory refer to the connected database and backend."
+    },
+    {
+      "id": "internal:src/event_trigger.c:src/event_trigger.c::dropped_objects_fmgrinfo",
+      "owner": "role",
+      "rationale": "Cached OIDs, query callbacks and their backing memory refer to the connected database and backend."
+    },
+    {
+      "id": "internal:src/extension.c:src/extension.c::extension_proxy_oid",
+      "owner": "role",
+      "rationale": "Cached OIDs, query callbacks and their backing memory refer to the connected database and backend."
+    },
+    {
+      "id": "internal:src/extension.c:src/extension.c::extstate",
+      "owner": "role",
+      "rationale": "Cached OIDs, query callbacks and their backing memory refer to the connected database and backend."
+    },
+    {
+      "id": "internal:src/extension.c:src/extension.c::extstate_str",
+      "owner": "immutable",
+      "rationale": "The Apache kernel uses this compiled table or tag only for lookup and dispatch. No backend modifies its contents."
+    },
+    {
+      "id": "internal:src/extension.c:src/extension.c::ts_extension_oid",
+      "owner": "role",
+      "rationale": "Cached OIDs, query callbacks and their backing memory refer to the connected database and backend."
+    },
+    {
+      "id": "internal:src/func_cache.c:src/func_cache.c::func_hash",
+      "owner": "role",
+      "rationale": "Cached OIDs, query callbacks and their backing memory refer to the connected database and backend."
+    },
+    {
+      "id": "internal:src/func_cache.c:src/func_cache.c::funcinfo",
+      "owner": "immutable",
+      "rationale": "The Apache kernel uses this compiled table or tag only for lookup and dispatch. No backend modifies its contents."
+    },
+    {
+      "id": "internal:src/guc.c:src/guc.c::gucs_are_initialized",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "internal:src/guc.c:src/guc.c::ts_feature_flags",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "internal:src/guc.c:src/guc.c::ts_guc_default_chunk_time_interval",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "internal:src/guc.c:src/guc.c::ts_guc_default_orderby_fn",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "internal:src/guc.c:src/guc.c::ts_guc_default_segmentby_fn",
+      "owner": "role",
+      "rationale": "GUC backing storage and configuration initialization are private to the logical backend."
+    },
+    {
+      "id": "internal:src/hypertable_cache.c:src/hypertable_cache.c::hypertable_cache_current",
+      "owner": "role",
+      "rationale": "Cached OIDs, query callbacks and their backing memory refer to the connected database and backend."
+    },
+    {
+      "id": "internal:src/license_guc.c:src/license_guc.c::load_enabled",
+      "owner": "role",
+      "rationale": "Hook chaining, module dispatch and initialization follow the logical backend."
+    },
+    {
+      "id": "internal:src/license_guc.c:src/license_guc.c::load_source",
+      "owner": "role",
+      "rationale": "Hook chaining, module dispatch and initialization follow the logical backend."
+    },
+    {
+      "id": "internal:src/license_guc.c:src/license_guc.c::tsl_handle",
+      "owner": "role",
+      "rationale": "Hook chaining, module dispatch and initialization follow the logical backend."
+    },
+    {
+      "id": "internal:src/license_guc.c:src/license_guc.c::tsl_init_fn",
+      "owner": "role",
+      "rationale": "Hook chaining, module dispatch and initialization follow the logical backend."
+    },
+    {
+      "id": "internal:src/license_guc.c:src/license_guc.c::tsl_register_proc_exit",
+      "owner": "role",
+      "rationale": "Hook chaining, module dispatch and initialization follow the logical backend."
+    },
+    {
+      "id": "internal:src/net/conn.c:src/net/conn.c::conn_names",
+      "owner": "immutable",
+      "rationale": "The Apache kernel uses this compiled table or tag only for lookup and dispatch. No backend modifies its contents."
+    },
+    {
+      "id": "internal:src/net/conn.c:src/net/conn.c::conn_ops",
+      "owner": "role",
+      "rationale": "The registered connection providers, statistics mapping or active instrumentation values must follow the backend."
+    },
+    {
+      "id": "internal:src/net/conn_plain.c:src/net/conn_plain.c::plain_ops",
+      "owner": "immutable",
+      "rationale": "The Apache kernel uses this compiled table or tag only for lookup and dispatch. No backend modifies its contents."
+    },
+    {
+      "id": "internal:src/net/http.c:src/net/http.c::http_error_strings",
+      "owner": "immutable",
+      "rationale": "The Apache kernel uses this compiled table or tag only for lookup and dispatch. No backend modifies its contents."
+    },
+    {
+      "id": "internal:src/net/http.c:src/net/http.c::http_version_strings",
+      "owner": "immutable",
+      "rationale": "The Apache kernel uses this compiled table or tag only for lookup and dispatch. No backend modifies its contents."
+    },
+    {
+      "id": "internal:src/net/http_request.c:src/net/http_request.c::http_method_strings",
+      "owner": "immutable",
+      "rationale": "The Apache kernel uses this compiled table or tag only for lookup and dispatch. No backend modifies its contents."
+    },
+    {
+      "id": "internal:src/nodes/chunk_append/chunk_append.c:src/nodes/chunk_append/chunk_append.c::chunk_append_path_methods",
+      "owner": "immutable",
+      "rationale": "The Apache kernel uses this compiled table or tag only for lookup and dispatch. No backend modifies its contents."
+    },
+    {
+      "id": "internal:src/nodes/chunk_append/exec.c:src/nodes/chunk_append/exec.c::chunk_append_state_methods",
+      "owner": "immutable",
+      "rationale": "The Apache kernel uses this compiled table or tag only for lookup and dispatch. No backend modifies its contents."
+    },
+    {
+      "id": "internal:src/nodes/chunk_append/planner.c:src/nodes/chunk_append/planner.c::chunk_append_plan_methods",
+      "owner": "immutable",
+      "rationale": "The Apache kernel uses this compiled table or tag only for lookup and dispatch. No backend modifies its contents."
+    },
+    {
+      "id": "internal:src/nodes/constraint_aware_append/constraint_aware_append.c:src/nodes/constraint_aware_append/constraint_aware_append.c::constraint_aware_append_path_methods",
+      "owner": "immutable",
+      "rationale": "The Apache kernel uses this compiled table or tag only for lookup and dispatch. No backend modifies its contents."
+    },
+    {
+      "id": "internal:src/nodes/constraint_aware_append/constraint_aware_append.c:src/nodes/constraint_aware_append/constraint_aware_append.c::constraint_aware_append_plan_methods",
+      "owner": "immutable",
+      "rationale": "The Apache kernel uses this compiled table or tag only for lookup and dispatch. No backend modifies its contents."
+    },
+    {
+      "id": "internal:src/nodes/constraint_aware_append/constraint_aware_append.c:src/nodes/constraint_aware_append/constraint_aware_append.c::constraint_aware_append_state_methods",
+      "owner": "immutable",
+      "rationale": "The Apache kernel uses this compiled table or tag only for lookup and dispatch. No backend modifies its contents."
+    },
+    {
+      "id": "internal:src/nodes/deferred_chunk_append/deferred_chunk_append.c:src/nodes/deferred_chunk_append/deferred_chunk_append.c::deferred_chunk_append_exec_methods",
+      "owner": "immutable",
+      "rationale": "The Apache kernel uses this compiled table or tag only for lookup and dispatch. No backend modifies its contents."
+    },
+    {
+      "id": "internal:src/nodes/deferred_chunk_append/deferred_chunk_append.c:src/nodes/deferred_chunk_append/deferred_chunk_append.c::deferred_chunk_append_path_methods",
+      "owner": "immutable",
+      "rationale": "The Apache kernel uses this compiled table or tag only for lookup and dispatch. No backend modifies its contents."
+    },
+    {
+      "id": "internal:src/nodes/deferred_chunk_append/deferred_chunk_append.c:src/nodes/deferred_chunk_append/deferred_chunk_append.c::deferred_chunk_append_plan_methods",
+      "owner": "immutable",
+      "rationale": "The Apache kernel uses this compiled table or tag only for lookup and dispatch. No backend modifies its contents."
+    },
+    {
+      "id": "internal:src/nodes/modify_hypertable.c:src/nodes/modify_hypertable.c::modify_hypertable_path_methods",
+      "owner": "immutable",
+      "rationale": "The Apache kernel uses this compiled table or tag only for lookup and dispatch. No backend modifies its contents."
+    },
+    {
+      "id": "internal:src/nodes/modify_hypertable.c:src/nodes/modify_hypertable.c::modify_hypertable_plan_methods",
+      "owner": "immutable",
+      "rationale": "The Apache kernel uses this compiled table or tag only for lookup and dispatch. No backend modifies its contents."
+    },
+    {
+      "id": "internal:src/nodes/modify_hypertable.c:src/nodes/modify_hypertable.c::modify_hypertable_state_methods",
+      "owner": "immutable",
+      "rationale": "The Apache kernel uses this compiled table or tag only for lookup and dispatch. No backend modifies its contents."
+    },
+    {
+      "id": "internal:src/partition_chunk.c:src/partition_chunk.c::PartChunkCache",
+      "owner": "role",
+      "rationale": "Current DDL, planning and execution state refers to a single logical backend and its PostgreSQL memory contexts."
+    },
+    {
+      "id": "internal:src/partition_chunk.c:src/partition_chunk.c::PartChunkCacheCxt",
+      "owner": "role",
+      "rationale": "Current DDL, planning and execution state refers to a single logical backend and its PostgreSQL memory contexts."
+    },
+    {
+      "id": "internal:src/partition_chunk.c:src/partition_chunk.c::prev_executor_end_hook",
+      "owner": "role",
+      "rationale": "Hook chaining, module dispatch and initialization follow the logical backend."
+    },
+    {
+      "id": "internal:src/planner/planner.c:src/planner/planner.c::TS_CTE_COMPRESSED_RELATION",
+      "owner": "immutable",
+      "rationale": "The Apache kernel uses this compiled table or tag only for lookup and dispatch. No backend modifies its contents."
+    },
+    {
+      "id": "internal:src/planner/planner.c:src/planner/planner.c::TS_CTE_EXPAND",
+      "owner": "immutable",
+      "rationale": "The Apache kernel uses this compiled table or tag only for lookup and dispatch. No backend modifies its contents."
+    },
+    {
+      "id": "internal:src/planner/planner.c:src/planner/planner.c::TS_FK_EXPAND",
+      "owner": "immutable",
+      "rationale": "The Apache kernel uses this compiled table or tag only for lookup and dispatch. No backend modifies its contents."
+    },
+    {
+      "id": "internal:src/planner/planner.c:src/planner/planner.c::planner_hcaches",
+      "owner": "role",
+      "rationale": "Current DDL, planning and execution state refers to a single logical backend and its PostgreSQL memory contexts."
+    },
+    {
+      "id": "internal:src/planner/planner.c:src/planner/planner.c::prev_create_upper_paths_hook",
+      "owner": "role",
+      "rationale": "Hook chaining, module dispatch and initialization follow the logical backend."
+    },
+    {
+      "id": "internal:src/planner/planner.c:src/planner/planner.c::prev_get_relation_info_hook",
+      "owner": "role",
+      "rationale": "Hook chaining, module dispatch and initialization follow the logical backend."
+    },
+    {
+      "id": "internal:src/planner/planner.c:src/planner/planner.c::prev_planner_hook",
+      "owner": "role",
+      "rationale": "Hook chaining, module dispatch and initialization follow the logical backend."
+    },
+    {
+      "id": "internal:src/planner/planner.c:src/planner/planner.c::prev_set_rel_pathlist_hook",
+      "owner": "role",
+      "rationale": "Hook chaining, module dispatch and initialization follow the logical backend."
+    },
+    {
+      "id": "internal:src/planner/planner.c:src/planner/planner.c::ts_baserel_info",
+      "owner": "role",
+      "rationale": "Current DDL, planning and execution state refers to a single logical backend and its PostgreSQL memory contexts."
+    },
+    {
+      "id": "internal:src/process_utility.c:src/process_utility.c::create_table_info",
+      "owner": "role",
+      "rationale": "Current DDL, planning and execution state refers to a single logical backend and its PostgreSQL memory contexts."
+    },
+    {
+      "id": "internal:src/process_utility.c:src/process_utility.c::expect_chunk_modification",
+      "owner": "role",
+      "rationale": "Current DDL, planning and execution state refers to a single logical backend and its PostgreSQL memory contexts."
+    },
+    {
+      "id": "internal:src/process_utility.c:src/process_utility.c::last_process_utility_context",
+      "owner": "role",
+      "rationale": "Current DDL, planning and execution state refers to a single logical backend and its PostgreSQL memory contexts."
+    },
+    {
+      "id": "internal:src/process_utility.c:src/process_utility.c::prev_ProcessUtility_hook",
+      "owner": "role",
+      "rationale": "Hook chaining, module dispatch and initialization follow the logical backend."
+    },
+    {
+      "id": "internal:src/scanner.c:src/scanner.c::scanners",
+      "owner": "immutable",
+      "rationale": "The Apache kernel uses this compiled table or tag only for lookup and dispatch. No backend modifies its contents."
+    },
+    {
+      "id": "internal:src/ts_catalog/catalog.c:src/ts_catalog/catalog.c::cache_proxy_table_names",
+      "owner": "immutable",
+      "rationale": "The Apache kernel uses this compiled table or tag only for lookup and dispatch. No backend modifies its contents."
+    },
+    {
+      "id": "internal:src/ts_catalog/catalog.c:src/ts_catalog/catalog.c::catalog_table_serial_id_names",
+      "owner": "immutable",
+      "rationale": "The Apache kernel uses this compiled table or tag only for lookup and dispatch. No backend modifies its contents."
+    },
+    {
+      "id": "internal:src/ts_catalog/catalog.c:src/ts_catalog/catalog.c::database_info",
+      "owner": "role",
+      "rationale": "Cached OIDs, query callbacks and their backing memory refer to the connected database and backend."
+    },
+    {
+      "id": "internal:src/ts_catalog/catalog.c:src/ts_catalog/catalog.c::s_catalog",
+      "owner": "role",
+      "rationale": "Cached OIDs, query callbacks and their backing memory refer to the connected database and backend."
+    },
+    {
+      "id": "internal:src/ts_stats/ts_stats_segment.c:src/ts_stats/ts_stats_segment.c::cached_segment",
+      "owner": "role",
+      "rationale": "The registered connection providers, statistics mapping or active instrumentation values must follow the backend."
+    },
+    {
+      "id": "internal:src/tss_callbacks.c:src/tss_callbacks.c::tss_callback_start_bufusage",
+      "owner": "role",
+      "rationale": "The registered connection providers, statistics mapping or active instrumentation values must follow the backend."
+    },
+    {
+      "id": "internal:src/tss_callbacks.c:src/tss_callbacks.c::tss_callback_start_time",
+      "owner": "role",
+      "rationale": "The registered connection providers, statistics mapping or active instrumentation values must follow the backend."
+    },
+    {
+      "id": "internal:src/tss_callbacks.c:src/tss_callbacks.c::tss_callback_start_walusage",
+      "owner": "role",
+      "rationale": "The registered connection providers, statistics mapping or active instrumentation values must follow the backend."
+    }
+  ],
+  "extension_id": "timescaledb",
+  "kind": "postgamma.extension-state-ownership",
+  "schema_version": 1,
+  "upstream": {
+    "commit": "7cd6caa4ba4916c2d22cade9c55fbef3035ee770",
+    "repository": "https://github.com/timescale/timescaledb",
+    "version": "2.32.2"
+  }
+}

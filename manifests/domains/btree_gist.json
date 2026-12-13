@@ -1,0 +1,41 @@
+{
+  "binding_anchor_file_suffixes": [],
+  "description": "PostgreSQL btree_gist translation units",
+  "excluded_defines": [
+    "FRONTEND"
+  ],
+  "excluded_output_suffixes": [],
+  "id": "btree-gist",
+  "kind": "postgamma.postgres-source-domain",
+  "required_any_defines": [],
+  "required_defines": [],
+  "required_output_suffixes": [],
+  "schema_version": 1,
+  "translation_unit_files": [
+    "btree_bit.c",
+    "btree_bool.c",
+    "btree_bytea.c",
+    "btree_cash.c",
+    "btree_date.c",
+    "btree_enum.c",
+    "btree_float4.c",
+    "btree_float8.c",
+    "btree_gist.c",
+    "btree_inet.c",
+    "btree_int2.c",
+    "btree_int4.c",
+    "btree_int8.c",
+    "btree_interval.c",
+    "btree_macaddr.c",
+    "btree_macaddr8.c",
+    "btree_numeric.c",
+    "btree_oid.c",
+    "btree_text.c",
+    "btree_time.c",
+    "btree_ts.c",
+    "btree_utils_num.c",
+    "btree_utils_var.c",
+    "btree_uuid.c"
+  ],
+  "translation_unit_prefixes": []
+}

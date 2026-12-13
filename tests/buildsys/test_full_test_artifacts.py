@@ -25,6 +25,7 @@ from check_static_sdk import PGVECTOR_MARKER, PGVECTOR_MARKER_VALUES
 
 
 class FullTestArtifactTests(unittest.TestCase):
+    @mock.patch.dict("os.environ", {"EMBEDDED_EXTENSIONS": "standard"})
     def test_wheel_handoff_selects_native_checks_and_preserves_manylinux_policy(self):
         commit = subprocess.check_output(
             ["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True,

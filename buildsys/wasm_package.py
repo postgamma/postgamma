@@ -10,7 +10,8 @@ import tempfile
 from wasm import serve
 from wasm_assets import npm_version
 from wasm_sql import startup
-from wasm_contrib import CONTRIB, selection
+from contrib_modules import CONTRIB
+from wasm_contrib import selection
 from wasm_toolchain import (WasmError, browser_environment, capture, configuration, digest, fingerprint,
                             read_json, run, sdk_tools, write_json)
 
@@ -31,7 +32,12 @@ def verify_tree(package: Path, forbidden: str = '') -> dict:
     files = sorted(p for p in package.rglob('*') if p.is_file())
     if any(forbidden and forbidden.encode() in p.read_bytes() for p in files):
         raise WasmError('consumer package contains a checkout path')
-    for required in ('src/index.js', 'src/index.d.ts', 'LICENSE', 'NOTICE', 'licenses/LICENSE.postgresql',
+    extension_licenses = ['licenses/LICENSE.' + name for name in manifest['extensions'] if name not in CONTRIB]
+    if 'timescaledb' in manifest['extensions']:
+        extension_licenses.append('licenses/NOTICE.timescaledb')
+    if 'pg_hint_plan' in manifest['extensions']:
+        extension_licenses.append('licenses/LICENSE.pg_hint_plan.postgresql')
+    for required in ('src/index.js', 'src/index.d.ts', 'LICENSE', 'NOTICE', 'licenses/LICENSE.postgresql', *extension_licenses,
                      'licenses/LICENSE.emscripten', 'licenses/LICENSE.musl', 'tooling/assets.mjs', 'tooling/assets.d.ts'):
         if not (package / required).is_file():
             raise WasmError('consumer package is missing ' + required)
@@ -96,6 +102,8 @@ def package(config, longjmp, extensions, check=True):
         stage = current / 'package'
         stage.mkdir()
         manifest = read_json(site / 'postgamma.assets.json')
+        if set(manifest['extensions']) != set(extensions):
+            raise WasmError('Package extension selection differs from the linked kernel')
         for name in (*manifest['files'], 'postgamma.assets.json'):
             target = stage / name; target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(site / name, target)
@@ -120,7 +128,12 @@ def package(config, longjmp, extensions, check=True):
         shutil.copy2(config.root / 'wasm/PACKAGE_README.md', stage / 'README.md')
         licenses = stage / 'licenses'; licenses.mkdir()
         for name in ('postgresql', *(name for name in extensions if name not in CONTRIB)):
-            shutil.copy2(config.root / ('licenses/LICENSE.' + name), licenses / ('LICENSE.' + name))
+            source = {'timescaledb': 'third_party/timescaledb/LICENSE-APACHE', 'pgmq': 'third_party/pgmq/LICENSE', 'pg_hint_plan': 'third_party/pg_hint_plan/COPYRIGHT'}.get(name, 'licenses/LICENSE.' + name)
+            shutil.copy2(config.root / source, licenses / ('LICENSE.' + name))
+        if 'timescaledb' in extensions:
+            shutil.copy2(config.root / 'third_party/timescaledb/NOTICE', licenses / 'NOTICE.timescaledb')
+        if 'pg_hint_plan' in extensions:
+            shutil.copy2(config.root / 'third_party/pg_hint_plan/COPYRIGHT.postgresql', licenses / 'LICENSE.pg_hint_plan.postgresql')
         sdk = config.sdk / 'upstream/emscripten'
         for label, path in {'emscripten': 'LICENSE', 'musl': 'system/lib/libc/musl/COPYRIGHT',
                             'compiler-rt': 'system/lib/compiler-rt/LICENSE.TXT',
@@ -129,8 +142,9 @@ def package(config, longjmp, extensions, check=True):
                             'libunwind': 'system/lib/libunwind/LICENSE.TXT'}.items():
             shutil.copy2(sdk / path, licenses / ('LICENSE.' + label))
         with (stage / 'NOTICE').open('a') as notice:
-            notice.write('\nIncludes PostgreSQL, Emscripten, musl, LLVM runtime libraries' +
-                         (' and pgvector' if extensions else '') + '.\nSee licenses/ for their notices and terms.\n')
+            components = ['PostgreSQL', 'Emscripten', 'musl', 'LLVM runtime libraries',
+                          *(name for name in extensions if name not in CONTRIB)]
+            notice.write('\nIncludes ' + ', '.join(components) + '.\nSee licenses/ for their notices and terms.\n')
         report['staged'] = verify_tree(stage, str(config.root))
         destination = variant / 'dist'; destination.mkdir(exist_ok=True)
         packed = json.loads(capture([tools['npm'], 'pack', '--ignore-scripts', '--json',

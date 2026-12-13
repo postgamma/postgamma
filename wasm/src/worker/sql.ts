@@ -301,7 +301,9 @@ self.onmessage = ({data, ports}) => {
       if (op !== Op.open && op !== Op.restoreOpen) throw new Error('Instance must be opened first');
       request.u32(); request.u32(); request.text();
       const storage = request.u32(), name = request.text(); request.text();
-      samplingIntervalMs = request.u32(); request.end();
+      samplingIntervalMs = request.u32();
+      if (request.remaining && request.u32() > 3) throw new Error('Invalid extension preload flags');
+      request.end();
       if (samplingIntervalMs > 60000) throw new Error('Invalid diagnostic sampling interval');
       if ((storage === 1 ? name : null) !== preparedStorageName) throw new Error('Database differs from its storage ownership');
       if (storage === 1) {

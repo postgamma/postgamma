@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "kind": "postgamma.postgres-source-domain",
+  "id": "pg-stat-statements",
+  "description": "PostgreSQL statement statistics",
+  "translation_unit_files": ["pg_stat_statements.c"],
+  "translation_unit_prefixes": [],
+  "required_defines": [],
+  "required_any_defines": [],
+  "excluded_defines": ["FRONTEND"],
+  "required_output_suffixes": [],
+  "excluded_output_suffixes": [],
+  "binding_anchor_file_suffixes": []
+}

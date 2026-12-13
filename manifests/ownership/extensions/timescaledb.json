@@ -1,0 +1,93 @@
+{
+  "accessor": "postgamma_contrib_role_state_address",
+  "decisions": [
+    {
+      "id": "external:extensions",
+      "owner": "role",
+      "rationale": "Loaded version and disable GUC are local to the current logical backend."
+    },
+    {
+      "id": "external:ts_guc_bgw_launcher_poll_time",
+      "owner": "role",
+      "rationale": "The registered GUC backing address and its current value belong to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_bgw_scheduler_restart_time_sec",
+      "owner": "role",
+      "rationale": "The registered GUC backing address and its current value belong to the logical backend."
+    },
+    {
+      "id": "external:ts_guc_max_background_workers",
+      "owner": "role",
+      "rationale": "The registered GUC backing address and its current value belong to the logical backend."
+    },
+    {
+      "id": "internal:src/loader/bgw_counter.c:src/loader/bgw_counter.c::ct",
+      "owner": "role",
+      "rationale": "This backend caches the address of its instance shared-memory counter."
+    },
+    {
+      "id": "internal:src/loader/bgw_launcher.c:src/loader/bgw_launcher.c::got_SIGHUP",
+      "owner": "role",
+      "rationale": "A launcher processes its own pending reload signal."
+    },
+    {
+      "id": "internal:src/loader/bgw_message_queue.c:src/loader/bgw_message_queue.c::message_ack_sent_err",
+      "owner": "immutable",
+      "rationale": "Only string literals are indexed when reporting the result."
+    },
+    {
+      "id": "internal:src/loader/bgw_message_queue.c:src/loader/bgw_message_queue.c::mq",
+      "owner": "role",
+      "rationale": "The backend caches its instance message queue address."
+    },
+    {
+      "id": "internal:src/loader/function_telemetry.c:src/loader/function_telemetry.c::rendezvous",
+      "owner": "role",
+      "rationale": "Only the current backend publishes its telemetry and lock pointers."
+    },
+    {
+      "id": "internal:src/loader/loader.c:src/loader/loader.c::loader_present",
+      "owner": "immutable",
+      "rationale": "A read-only presence marker is published through the backend rendezvous slot."
+    },
+    {
+      "id": "internal:src/loader/loader.c:src/loader/loader.c::prev_ProcessUtility_hook",
+      "owner": "role",
+      "rationale": "The chained PostgreSQL hook address belongs to this logical backend."
+    },
+    {
+      "id": "internal:src/loader/loader.c:src/loader/loader.c::prev_post_parse_analyze_hook",
+      "owner": "role",
+      "rationale": "The chained PostgreSQL hook address belongs to this logical backend."
+    },
+    {
+      "id": "internal:src/loader/loader.c:src/loader/loader.c::prev_shmem_request_hook",
+      "owner": "role",
+      "rationale": "The chained PostgreSQL hook address belongs to this logical backend."
+    },
+    {
+      "id": "internal:src/loader/loader.c:src/loader/loader.c::prev_shmem_startup_hook",
+      "owner": "role",
+      "rationale": "The chained PostgreSQL hook address belongs to this logical backend."
+    },
+    {
+      "id": "internal:src/loader/loader.c:src/loader/loader.c::versioned_ProcessUtility_hook",
+      "owner": "role",
+      "rationale": "The chained PostgreSQL hook address belongs to this logical backend."
+    },
+    {
+      "id": "internal:src/loader/lwlocks.c:src/loader/lwlocks.c::ts_lwlocks",
+      "owner": "role",
+      "rationale": "Lock addresses refer to the current instance shared memory."
+    }
+  ],
+  "extension_id": "timescaledb_loader",
+  "kind": "postgamma.extension-state-ownership",
+  "schema_version": 1,
+  "upstream": {
+    "commit": "7cd6caa4ba4916c2d22cade9c55fbef3035ee770",
+    "repository": "https://github.com/timescale/timescaledb",
+    "version": "2.32.2"
+  }
+}

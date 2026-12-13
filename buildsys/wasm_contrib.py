@@ -4,54 +4,59 @@ import re
 import shlex
 import sys
 
+from contrib_modules import STATIC_EXTENSIONS, sql_symbols
 from filter_compile_database import select_compile_records
 from wasm_generate import ast_cached, tree_hashes
 from wasm_toolchain import WasmError, capture, digest, read_json, run, write_json
 
-CONTRIB = ('pg_trgm', 'hstore')
-STANDARD = ('pgvector', *CONTRIB)
+STANDARD = ('pgvector', 'pg_trgm', 'hstore')
+EXTENDED = ('pgvector', *STATIC_EXTENSIONS, 'pgmq', 'timescaledb')
 
 
 def selection(value):
     if value == 'none': return ()
-    names = STANDARD if value == 'standard' else tuple(value.split(','))
-    if len(set(names)) != len(names) or any(name not in STANDARD for name in names):
+    names = {'standard': STANDARD, 'pg19': EXTENDED}.get(value, tuple(value.split(',')))
+    if len(set(names)) != len(names) or any(name not in EXTENDED for name in names):
         raise WasmError('Unsupported Wasm extension selection')
-    return tuple(name for name in STANDARD if name in names)
-
-
-def sql_symbols(source):
-    # Only LANGUAGE C declarations bind module symbols; SQL operators often
-    # use a different SQL function name from their C entry point.
-    symbols = set()
-    pattern = re.compile(r"CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+([\w]+)\s*\([^;]*?\bAS\s+'MODULE_PATHNAME'(?:\s*,\s*'([\w]+)')?[^;]*;", re.I | re.S)
-    for path in sorted(source.glob('*.sql')):
-        for match in pattern.finditer(path.read_text()): symbols.add(match[2] or match[1])
-    if not symbols: raise WasmError('Contrib SQL declares no module functions')
-    return {'Pg_magic_func', *symbols, *('pg_finfo_' + symbol for symbol in symbols),
-            *({'_PG_init'} if source.name == 'pg_trgm' else set())}
+    return tuple(name for name in EXTENDED if name in names)
 
 
 def build(builder, module):
     name, root, env = module['id'], builder.root, builder.env
-    source = root / 'postgres/contrib' / name
-    sources = sorted(source.glob('*.c'))
-    symbols = {entry['logical_name']: entry['linker_name'] for entry in module['symbols']}
-    if set(symbols) != sql_symbols(source):
-        raise WasmError('Contrib static symbol manifest differs from SQL: ' + name)
-    version = re.search(r"default_version\s*=\s*'([^']+)'", (source / (name + '.control')).read_text())[1]
-    if version != module['version']: raise WasmError('Contrib control version changed: ' + name)
     output = builder.output.parent / name; output.mkdir(parents=True, exist_ok=True)
     current = builder.current / name; current.mkdir()
+    domain = root / 'manifests/domains' / (name + '.json')
+    from timescaledb import MODULES
+    external = name in (*MODULES, 'pg_hint_plan')
+    adapter = ['-include', str(root / 'extensions/wasm-contrib/state.h')]
+    if external:
+        from build_external_module import prepare_sources
+        source, flags = prepare_sources(root, output, name, wasm=True)
+        adapter.extend(flags)
+        if name == 'pg_hint_plan':
+            adapter += ['-I' + str(builder.source / 'src/pl/plpgsql/src')]
+        else:
+            adapter.append('-std=gnu23')
+    else:
+        source = root / 'postgres/contrib' / name
+    sources = [source / path for path in read_json(domain)['translation_unit_files']]
+    symbols = {entry['logical_name']: entry['linker_name'] for entry in module['symbols']}
+    version = module['version']
+    if name not in MODULES:
+        if set(symbols) != sql_symbols(source, name):
+            raise WasmError('Contrib static symbol manifest differs from SQL: ' + name)
+        control = (source / (name + '.control')).read_text()
+        if re.search(r"default_version\s*=\s*'([^']+)'", control)[1] != version:
+            raise WasmError('Contrib control version changed: ' + name)
     database = output / 'compile-db'
     fragments = current / 'fragments'; fragments.mkdir()
     capture_env = dict(env, EM_COMPILER_WRAPPER=str(root / 'buildsys/wasm_cc_capture.py'), POSTGAMMA_CAPTURE_DIR=str(fragments))
-    adapter = ['-include', str(root / 'extensions/wasm-contrib/state.h')]
     for path in sources:
+        obj = output / 'capture' / path.relative_to(source).with_suffix('.o')
+        obj.parent.mkdir(exist_ok=True, parents=True)
         run([builder.emcc, '-std=gnu11', *builder.flags, *adapter, '-I' + str(source),
-             '-c', str(path), '-o', str(output / (path.stem + '.o'))], builder.log, capture_env, output)
+             '-c', str(path), '-o', str(obj)], builder.log, capture_env, output)
     rows = [read_json(path) for path in sorted(fragments.glob('*.json'))]
-    domain = root / 'manifests/domains' / (name + '.json')
     rows, selected = select_compile_records(rows, source, None, read_json(domain))
     if selected['selected_translation_units'] != len(sources): raise WasmError('Incomplete contrib compilation inventory')
     write_json(database / 'compile_commands.json', rows)
@@ -71,8 +76,21 @@ def build(builder, module):
         '--source-root=' + str(source), '--definition-domain=' + str(domain),
         '--clang-resource-dir=' + generation['target_resource_directory'], '--output=' + str(catalog),
         '-p=' + str(database), *(str(path) for path in sources)], [catalog], identity, builder.log, env, root)
+    policy = root / 'manifests/ownership/extensions' / (name + '.json')
+    if name == 'pg_stat_statements':
+        # The native server already reviews this module in the PostgreSQL source domain.
+        # The standalone Wasm inventory names its source files relative to the extension.
+        prefix = 'contrib/pg_stat_statements/'
+        native = read_json(root / 'manifests/ownership/backend-state.json')
+        decisions = [dict(row, id=row['id'].replace(prefix, '')) for row in native['decisions']
+                     if row['id'].startswith('internal:' + prefix)]
+        policy = current / 'ownership.json'
+        write_json(policy, {'schema_version': 1, 'kind': 'postgamma.extension-state-ownership',
+            'extension_id': name, 'accessor': 'postgamma_contrib_role_state_address',
+            'upstream': {'repository': 'https://github.com/postgres/postgres',
+                         'commit': builder.inputs['postgres_commit'], 'version': version}, 'decisions': decisions})
     command = [sys.executable, str(root / 'buildsys/generate_extension_state_plan.py')]
-    for key, value in {'catalog': catalog, 'policy': root / 'manifests/ownership/extensions' / (name + '.json'),
+    for key, value in {'catalog': catalog, 'policy': policy,
         'source-root': source, 'selection': current / 'selection.json',
         'backend-state-policy': builder.directory / 'inventory/backend-policy.json',
         'backend-state-runtime': builder.directory / 'generated/runtime/.postgamma-backend-state-runtime.json',
@@ -80,14 +98,20 @@ def build(builder, module):
         'output': current / 'plan.json', 'report': current / 'state.json'}.items():
         command += ['--' + key, str(value)]
     run(command, builder.log, env, root)
-    generated = output / 'generated'
-    run([sys.executable, str(root / 'buildsys/materialize.py'), '--repository', str(root / 'postgres'),
-         '--manifest', str(root / 'manifests/upstream.json'), '--destination', str(generated),
-         '--build-root', str(builder.config.build), '--subdirectory', 'contrib/' + name], builder.log, env, root)
+    generated = source
+    if not external:
+        generated = output / 'generated'
+        run([sys.executable, str(root / 'buildsys/materialize.py'), '--repository', str(root / 'postgres'),
+             '--manifest', str(root / 'manifests/upstream.json'), '--destination', str(generated),
+             '--build-root', str(builder.config.build), '--subdirectory', 'contrib/' + name], builder.log, env, root)
     run([sys.executable, str(root / 'buildsys/apply_replacements.py'), '--plan', str(current / 'plan.json'),
          '--tree', str(generated)], builder.log, env, root)
-    jobs = [(generated / path.name, 'modules/' + name + '/' + path.stem,
-             [*adapter, '-I' + str(generated)]) for path in sources]
+    if name in MODULES:
+        from timescaledb import named_locks
+        adapter += ['-iquote', str(named_locks(builder.source, output))]
+    jobs = [(generated / path.relative_to(source), 'modules/' + name + '/' +
+             str(path.relative_to(source).with_suffix('')), ['-DPOSTGAMMA_BACKEND', *adapter, '-I' + str(generated)])
+            for path in sources]
     builder.namespace_group(name, jobs, mapping=symbols)
     builder.report[name] = {'postgres_commit': builder.inputs['postgres_commit'],
         'version': version, 'capture': capture_report, 'compile_database_sha256': digest(database / 'compile_commands.json'),

@@ -1,0 +1,44 @@
+{
+  "capabilities": {
+    "background-worker": false,
+    "filesystem-read": true,
+    "filesystem-write": false,
+    "host-library-dependency": false,
+    "instance-shmem": false,
+    "multi-instance-safe": true,
+    "parallel-worker-safe": true,
+    "process-global-state": false,
+    "session-mobility-safe": true,
+    "thread-safe": true
+  },
+  "modules": {
+    "pg_hint_plan": {
+      "interface_sha256": "13541755e80ea9063ca8cb234ef207bbede5d680afcbe95aee2805841f684cb4",
+      "version": "1.9.0"
+    },
+    "pg_stat_statements": {
+      "interface_sha256": "9ed43659f2cc09960ac0daed3184b3bf9f50ad1935960e1b9eaefb3a275c5bb2",
+      "version": "1.13"
+    },
+    "btree_gist": {
+      "interface_sha256": "43ce410844f35009ca46f6ed03ce541236d1852a8bf88027ad6b553b5e3d58d9",
+      "version": "1.9"
+    },
+    "citext": {
+      "interface_sha256": "630cd0e97a10cc1307baf8aada23aee0922e40fa7e8b0a18dbbc520d8e9de483",
+      "version": "1.8"
+    },
+    "hstore": {
+      "interface_sha256": "94400ca64599c8a4dccb6c8011cb16bf4c6219434f03ec15edfce282fbefb3e0",
+      "version": "1.8"
+    },
+    "pg_trgm": {
+      "interface_sha256": "88f33f9f9f29e7d94d7c4e4ab7190de75a45ae762458a2a483e83d5b43f80517",
+      "version": "1.6"
+    },
+    "unaccent": {
+      "interface_sha256": "bf05a001a00d4f5c26c281348776c5fddc35b9c37f78ff93e0feeb5645e99a3c",
+      "version": "1.1"
+    }
+  }
+}

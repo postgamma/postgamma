@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "kind": "postgamma.postgres-source-domain",
+  "id": "timescaledb",
+  "description": "Apache-only TimescaleDB loader",
+  "translation_unit_prefixes": [],
+  "translation_unit_files": [
+    "src/loader/bgw_counter.c",
+    "src/loader/bgw_interface.c",
+    "src/loader/bgw_launcher.c",
+    "src/loader/bgw_message_queue.c",
+    "src/loader/function_telemetry.c",
+    "src/loader/loader.c",
+    "src/loader/lwlocks.c",
+    "src/loader/tenant_tracker_shmem.c",
+    "src/loader/ts_stats_handles.c"
+  ],
+  "required_defines": [
+    "APACHE_ONLY"
+  ],
+  "required_any_defines": [],
+  "excluded_defines": [
+    "FRONTEND"
+  ],
+  "required_output_suffixes": [],
+  "excluded_output_suffixes": [],
+  "binding_anchor_file_suffixes": []
+}

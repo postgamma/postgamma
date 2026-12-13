@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import platform
 import shlex
 import shutil
@@ -168,13 +169,24 @@ def check(args: argparse.Namespace) -> dict[str, object]:
                 require_success("packaged SDK quickstart", result)
                 marker_fields(result.stdout)
             else:
+                extension_sql = []
+                if os.environ.get("EMBEDDED_EXTENSIONS") == "pg19":
+                    from package_pgmq import resources as pgmq_resources
+                    _, entries = pgmq_resources(root)
+                    for name, source in entries.items():
+                        if sha256(source) != sha256(resources / "share/extension" / name):
+                            raise RuntimeLibraryError(f"packaged PGMQ SQL differs: {name}")
+                    extension_sql = [(root / "tests/extensions" / name).read_text(encoding="utf-8")
+                                     for name in ("pg19-create.sql", "pg19-verify.sql", "pg19-timescaledb.sql")]
                 result = subprocess.run(
                     [str(executable), str(temporary_root / "vector-data"),
-                     str(resources / "bin/postgres"), str(resources)],
+                     str(resources / "bin/postgres"), str(resources), *extension_sql],
                     env=environment, capture_output=True, text=True, timeout=300,
                 )
                 require_success("packaged SDK pgvector", result)
                 pgvector_marker_fields(result.stdout)
+                if extension_sql and "POSTGAMMA_PG19_EXTENSION_SQL create=passed verify=passed" not in result.stdout.splitlines():
+                    raise RuntimeLibraryError("packaged SDK did not confirm the PG19 extension SQL checks")
         for path in sorted(resources.rglob("*")):
             if path.is_file():
                 with path.open("rb") as stream:

@@ -1,0 +1,18 @@
+{
+  "binding_anchor_file_suffixes": [],
+  "description": "PostgreSQL citext translation units",
+  "excluded_defines": [
+    "FRONTEND"
+  ],
+  "excluded_output_suffixes": [],
+  "id": "citext",
+  "kind": "postgamma.postgres-source-domain",
+  "required_any_defines": [],
+  "required_defines": [],
+  "required_output_suffixes": [],
+  "schema_version": 1,
+  "translation_unit_files": [
+    "citext.c"
+  ],
+  "translation_unit_prefixes": []
+}

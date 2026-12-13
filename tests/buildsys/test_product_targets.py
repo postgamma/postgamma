@@ -46,7 +46,7 @@ class ProductTargetsTests(unittest.TestCase):
             )
             (directory / "Makefile").write_text(
                 f"SHELL := /bin/bash\nROOT := {ROOT}\nPYTHON := {sys.executable}\n"
-                "JOBS ?= 1\nBUILD_DIR ?= build\n"
+                "JOBS ?= 1\nBUILD_DIR ?= build\nEMBEDDED_EXTENSIONS ?= standard\n"
                 f"include {ROOT}/buildsys/wasm.mk\n"
                 f"include {ROOT}/buildsys/make/products.mk\n"
                 ".PHONY: " + " ".join(BACKENDS) + "\n"
@@ -56,7 +56,7 @@ class ProductTargetsTests(unittest.TestCase):
                 '"$(WASM_KEEP_GOING)"\n'
             )
             env = {name: value for name, value in os.environ.items()
-                   if name not in ("MAKEFLAGS", "MFLAGS", "MAKELEVEL", "MAKEOVERRIDES")
+                   if name not in ("MAKEFLAGS", "MFLAGS", "MAKELEVEL", "MAKEOVERRIDES", "EMBEDDED_EXTENSIONS")
                    and not name.startswith(("WASM_", "POSTGAMMA_WASM_"))}
             env.update(environment or {})
             log = directory / "calls.jsonl"
@@ -96,6 +96,9 @@ class ProductTargetsTests(unittest.TestCase):
         self.assertTrue(all(row["jobs"] == "2" and row["build"] == "custom-output"
                             and row["sdk"] == "/custom/sdk" for row in rows), rows)
         self.assertEqual(rows[-1]["extensions"], "standard")
+        result, rows = self.run_target("wasm-build", environment={"EMBEDDED_EXTENSIONS": "pg19"})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(rows[-1]["extensions"], "pg19")
 
     def test_wasm_build_honors_explicit_mode_and_extensions(self):
         for mode in ("debug", "release"):

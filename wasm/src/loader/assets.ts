@@ -2,6 +2,7 @@
 import {buildId} from './identity.js';
 export interface AssetManifest {
   schemaVersion: number; buildId: string; protocolVersion: number;
+  extensions: Record<string, string>;
   entries: {worker: string; module: string; wasm: string; resources: string};
   capabilities: {initialMemoryBytes: number; maximumMemoryBytes: number};
   files: Record<string, {sha256: string; bytes: number}>;

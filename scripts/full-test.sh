@@ -1021,6 +1021,7 @@ export PERL5LIB=$(printf '%q' "$perl_modules/lib/perl5")
 export MAKE=$(printf '%q' "$toolchain/bin/make")
 export PYTHON=$(printf '%q' "$toolchain/bin/python3")
 export PYTHONNOUSERSITE=1
+export EMBEDDED_EXTENSIONS=$(printf '%q' "${EMBEDDED_EXTENSIONS:-standard}")
 unset CONDA_PREFIX CONDA_DEFAULT_ENV MAKEFLAGS
 cd $(printf '%q' "$source_dir")
 if [[ "\$runner_mode" != artifacts ]]; then

@@ -16,6 +16,25 @@ Revision: 8ee86c96f0fd72390f890aa8a336fda6d3ab4c6c
 License: PostgreSQL License
 License text: licenses/LICENSE.pgvector
 
+PGMQ (PG19 extension profile)
+Source: https://github.com/pgmq/pgmq
+Revision: 51468f6ba2afeb4a4a9a67e9a532f37b590a0929
+License: PostgreSQL License
+License text: third_party/pgmq/LICENSE
+
+pg_hint_plan (PG19 extension profile)
+Source: https://github.com/ossc-db/pg_hint_plan
+Revision: 4d3e9164dc2dc1b10dfe0c5e7a3cfe7983a8688d
+License: BSD 3-Clause and PostgreSQL License
+License texts: third_party/pg_hint_plan/COPYRIGHT and COPYRIGHT.postgresql
+
+TimescaleDB Apache build (PG19 extension profile)
+Source: https://github.com/timescale/timescaledb
+Revision: 7cd6caa4ba4916c2d22cade9c55fbef3035ee770
+Licenses: Apache License 2.0 and notices for Apache-compatible components
+License and attribution: third_party/timescaledb/LICENSE-APACHE and NOTICE
+PostGamma adaptations: extensions/timescaledb/pg19.patch
+
 PGlite (test fixtures only)
 Source: https://github.com/electric-sql/pglite
 Revision: faa505ad2ea0d14dfb1c99ab9614361c39d2c7e2

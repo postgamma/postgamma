@@ -11,6 +11,7 @@
 
 #ifdef __EMSCRIPTEN__
 #include "postgamma/file_platform.h"
+#include "postgamma/wasm_storage.h"
 #endif
 
 #include <dirent.h>
@@ -1715,6 +1716,120 @@ finish:
 }
 
 
+#ifdef __EMSCRIPTEN__
+/* Copy the completed, private initdb image into its unpublished OPFS directory.
+ * Fsync files and then their containing directories before the caller publishes
+ * the tree. A short write is possible even while the storage owner is live. */
+#define INITDB_COPY_BUFFER_SIZE (64 * 1024)
+
+static int
+copy_initdb_file(int source, int dest, char *buffer)
+{
+	ssize_t count;
+
+	while ((count = read(source, buffer, INITDB_COPY_BUFFER_SIZE)) > 0)
+	{
+		ssize_t offset = 0;
+
+		while (offset < count)
+		{
+			ssize_t written = write(dest, buffer + offset, count - offset);
+
+			if (written <= 0)
+				return written < 0 ? errno : EIO;
+			offset += written;
+		}
+	}
+	if (count < 0 || fsync(dest) != 0)
+		return errno;
+	return 0;
+}
+
+/* Takes ownership of the source descriptor. The caller owns the destination. */
+static int
+copy_initdb_directory(int source, int dest, char *buffer, uint64_t deadline)
+{
+	DIR		   *dir = fdopendir(source);
+	int			status = 0;
+
+	if (dir == NULL)
+	{
+		status = errno;
+		close(source);
+		return status;
+	}
+	for (;;)
+	{
+		struct dirent *entry;
+		struct stat st;
+		const char *name;
+		int			in;
+		int			out;
+
+		errno = 0;
+		entry = readdir(dir);
+		if (entry == NULL)
+		{
+			status = errno;
+			break;
+		}
+		name = entry->d_name;
+		if (strcmp(name, ".") == 0 || strcmp(name, "..") == 0)
+			continue;
+		status = deadline_status(deadline);
+		if (status != 0)
+			break;
+		if (fstatat(source, name, &st, AT_SYMLINK_NOFOLLOW) != 0)
+		{
+			status = errno;
+			break;
+		}
+		if (!S_ISDIR(st.st_mode) && !S_ISREG(st.st_mode))
+		{
+			status = EINVAL;
+			break;
+		}
+		if (S_ISDIR(st.st_mode) && mkdirat(dest, name, st.st_mode & 0777) != 0)
+		{
+			status = errno;
+			break;
+		}
+		in = openat(source, name, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+		if (in < 0)
+		{
+			status = errno;
+			break;
+		}
+		out = openat(dest, name, O_CLOEXEC | O_NOFOLLOW |
+					 (S_ISDIR(st.st_mode) ? O_RDONLY | O_DIRECTORY :
+					  O_WRONLY | O_CREAT | O_EXCL), st.st_mode & 0777);
+		if (out < 0)
+		{
+			status = errno;
+			close(in);
+			break;
+		}
+		if (S_ISDIR(st.st_mode))
+			status = copy_initdb_directory(in, out, buffer, deadline);
+		else
+		{
+			status = copy_initdb_file(in, out, buffer);
+			if (close(in) != 0 && status == 0)
+				status = errno;
+		}
+		if (close(out) != 0 && status == 0)
+			status = errno;
+		if (status != 0)
+			break;
+	}
+	if (closedir(dir) != 0 && status == 0)
+		status = errno;
+	if (status == 0 && fsync(dest) != 0)
+		status = errno;
+	return status;
+}
+#endif
+
 static int
 postgamma_initdb_create_internal(
 	const PostgammaInitdbOptions *options, PostgammaInitdbResult *result,
@@ -1741,6 +1856,8 @@ postgamma_initdb_create_internal(
 	bool		committed = false;
 #ifdef __EMSCRIPTEN__
 	bool staging_claimed = false;
+	char memory_directory[] = "/tmp/.postgamma-initdb-XXXXXX";
+	bool memory_created = false;
 #endif
 
 	if (result == NULL || result->struct_size != sizeof(*result))
@@ -1854,8 +1971,21 @@ postgamma_initdb_create_internal(
 	temporary_options.data_directory = temporary;
 	temporary_options.deadline_ns = deadline;
 #ifdef __EMSCRIPTEN__
+	if (postgamma_wasm_storage_owns_fd(parent_descriptor))
 	{
-		int staging_fd = open(temporary, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+		if (mkdtemp(memory_directory) == NULL)
+		{
+			status = errno;
+			set_result(result, status, 0, false, "temporary-directory",
+				"could not create the private in-memory initdb directory");
+			goto finish;
+		}
+		memory_created = true;
+		temporary_options.data_directory = memory_directory;
+	}
+	{
+		int staging_fd = open(temporary_options.data_directory,
+							  O_RDONLY | O_DIRECTORY | O_CLOEXEC);
 		if (staging_fd < 0)
 			status = errno;
 		else
@@ -1887,6 +2017,42 @@ postgamma_initdb_create_internal(
 		*result = run_result;
 		goto finish;
 	}
+#ifdef __EMSCRIPTEN__
+	if (memory_created)
+	{
+		char *buffer = malloc(INITDB_COPY_BUFFER_SIZE);
+		int dest = -1;
+
+		if (buffer == NULL)
+			status = ENOMEM;
+		else if ((dest = open(temporary, O_RDONLY | O_DIRECTORY | O_NOFOLLOW)) < 0)
+			status = errno;
+		else
+		{
+			int source = open(memory_directory, O_RDONLY | O_DIRECTORY | O_NOFOLLOW);
+
+			status = source < 0 ? errno :
+				copy_initdb_directory(source, dest, buffer, deadline);
+			if (close(dest) != 0 && status == 0)
+				status = errno;
+		}
+		free(buffer);
+		if (status != 0)
+		{
+			set_result(result, status, 0, false, "copy",
+				"could not persist the initialized cluster before publication");
+			goto finish;
+		}
+		if (!rmtree(memory_directory, true))
+		{
+			status = errno != 0 ? errno : EIO;
+			set_result(result, status, 0, false, "temporary-directory",
+				"could not remove the private in-memory initdb directory");
+			goto finish;
+		}
+		memory_created = false;
+	}
+#endif
 	status = deadline_status(deadline);
 	if (status != 0)
 	{
@@ -1984,6 +2150,8 @@ finish:
 			options->generation, &temporary_options);
 		if (status == 0) status = release_status;
 	}
+	if (memory_created && !rmtree(memory_directory, true) && status == 0)
+		status = errno != 0 ? errno : EIO;
 #endif
 	if (temporary_created && !committed && temporary != NULL)
 	{

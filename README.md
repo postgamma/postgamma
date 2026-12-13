@@ -182,7 +182,7 @@ one command, use:
 ```
 
 The script detects apt, dnf/yum, or zypper systems, installs the host packages
-and checksum-pinned test toolchain, initializes both source dependencies, and
+and checksum-pinned test toolchain, initializes the pinned source dependencies, and
 runs `full-test` as the current regular user: native validation, including
 Doxygen API generation and the strict MkDocs website build, followed by the
 release Wasm suite in Chromium, Firefox and Linux WebKit. It prepares and checks
@@ -202,9 +202,8 @@ below initialize the pinned sources automatically. To initialize them separately
 make source-init
 ```
 
-Both `postgres/` and `third_party/pgvector/` are Git submodules pinned to exact
-commits. The main repository records commit references; `make source-init`
-populates both directories with their source files. PostgreSQL defaults to its
+PostgreSQL, pgvector, PGMQ and pg_hint_plan are Git submodules pinned to exact
+commits. `make source-init` populates their source directories. PostgreSQL defaults to its
 official Git server. To use the [PostgreSQL GitHub mirror](https://github.com/postgres/postgres):
 
 ```bash

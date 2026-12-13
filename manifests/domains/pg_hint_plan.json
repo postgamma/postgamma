@@ -1,0 +1,19 @@
+{
+  "binding_anchor_file_suffixes": [],
+  "description": "pg_hint_plan PG19 parser and planner",
+  "excluded_defines": [
+    "FRONTEND"
+  ],
+  "excluded_output_suffixes": [],
+  "id": "pg-hint-plan",
+  "kind": "postgamma.postgres-source-domain",
+  "required_any_defines": [],
+  "required_defines": [],
+  "required_output_suffixes": [],
+  "schema_version": 1,
+  "translation_unit_files": [
+    "pg_hint_plan.c",
+    "query_scan.c"
+  ],
+  "translation_unit_prefixes": []
+}

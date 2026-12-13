@@ -1,0 +1,190 @@
+diff --git a/src/chunk.c b/src/chunk.c
+index 870ad2c..19fc001 100644
+--- a/src/chunk.c
++++ b/src/chunk.c
+@@ -3713,7 +3713,7 @@ ts_chunk_clear_status(Chunk *chunk, int32 status)
+ 
+ 	FormData_chunk form;
+ 	ItemPointerData tid;
+-	bool PG_USED_FOR_ASSERTS_ONLY found;
++	bool found PG_USED_FOR_ASSERTS_ONLY;
+ 
+ 	found = lock_chunk_tuple(chunk->fd.id, &tid, &form);
+ 	Assert(found);
+@@ -3749,7 +3749,7 @@ ts_chunk_add_status(Chunk *chunk, int32 status)
+ 	}
+ 	FormData_chunk form;
+ 	ItemPointerData tid;
+-	bool PG_USED_FOR_ASSERTS_ONLY found;
++	bool found PG_USED_FOR_ASSERTS_ONLY;
+ 
+ 	found = lock_chunk_tuple(chunk->fd.id, &tid, &form);
+ 	Assert(found);
+@@ -3802,7 +3802,7 @@ ts_chunk_set_compressed(Chunk *chunk)
+ 
+ 	FormData_chunk form;
+ 	ItemPointerData tid;
+-	bool PG_USED_FOR_ASSERTS_ONLY found;
++	bool found PG_USED_FOR_ASSERTS_ONLY;
+ 
+ 	found = lock_chunk_tuple(chunk->fd.id, &tid, &form);
+ 	Assert(found);
+@@ -3849,7 +3849,7 @@ ts_chunk_clear_compressed(Chunk *chunk)
+ 
+ 	FormData_chunk form;
+ 	ItemPointerData tid;
+-	bool PG_USED_FOR_ASSERTS_ONLY found;
++	bool found PG_USED_FOR_ASSERTS_ONLY;
+ 
+ 	found = lock_chunk_tuple(chunk->fd.id, &tid, &form);
+ 	Assert(found);
+@@ -5609,7 +5609,7 @@ void
+ ts_chunk_detach_by_relid(Oid relid)
+ {
+ 	ScanIterator iterator = ts_scan_iterator_create(CHUNK, RowExclusiveLock, CurrentMemoryContext);
+-	int PG_USED_FOR_ASSERTS_ONLY count;
++	int count PG_USED_FOR_ASSERTS_ONLY;
+ 
+ 	Assert(OidIsValid(relid));
+ 
+diff --git a/src/chunk_constraint.c b/src/chunk_constraint.c
+index 6ae49ff..763a525 100644
+--- a/src/chunk_constraint.c
++++ b/src/chunk_constraint.c
+@@ -357,7 +357,7 @@ ts_chunk_constraints_create(const Hypertable *ht, const Chunk *chunk)
+ 
+ 	if (newconstrs != NIL)
+ 	{
+-		List PG_USED_FOR_ASSERTS_ONLY *cookedconstrs = NIL;
++		List *cookedconstrs PG_USED_FOR_ASSERTS_ONLY = NIL;
+ 		Relation rel = table_open(chunk->fd.relid, AccessExclusiveLock);
+ 		cookedconstrs = AddRelationNewConstraints(rel,
+ 												  NIL /* List *newColDefaults */,
+diff --git a/src/process_utility.c b/src/process_utility.c
+index a569eb8..e485a51 100644
+--- a/src/process_utility.c
++++ b/src/process_utility.c
+@@ -5598,7 +5598,7 @@ process_create_trigger_start(ProcessUtilityArgs *args)
+ 	CreateTrigStmt *stmt = (CreateTrigStmt *) args->parsetree;
+ 	Cache *hcache;
+ 	Hypertable *ht;
+-	ObjectAddress PG_USED_FOR_ASSERTS_ONLY address;
++	ObjectAddress address PG_USED_FOR_ASSERTS_ONLY;
+ 	Oid relid = RangeVarGetRelid(stmt->relation, NoLock, true);
+ 	int16 tgtype;
+ 
+--- a/src/guc.c
++++ b/src/guc.c
+@@ -235,35 +235,31 @@
+ bool ts_guc_debug_compression_path_info = false;
+ bool ts_guc_enable_rowlevel_compression_locking = false;
+ 
+-static bool ts_guc_enable_hypertable_create = true;
+-static bool ts_guc_enable_hypertable_compression = true;
+-static bool ts_guc_enable_cagg_create = true;
+-static bool ts_guc_enable_policy_create = true;
+ static char *ts_guc_default_chunk_time_interval = NULL;
+ 
+ typedef struct
+ {
+ 	const char *name;
+ 	const char *description;
+-	bool *enable;
++	bool enable;
+ } FeatureFlag;
+ 
+ static FeatureFlag ts_feature_flags[] = {
+ 	[FEATURE_HYPERTABLE] = { MAKE_EXTOPTION("enable_hypertable_create"),
+ 							 "Enable creation of hypertable",
+-							 &ts_guc_enable_hypertable_create },
++							 true },
+ 
+ 	[FEATURE_HYPERTABLE_COMPRESSION] = { MAKE_EXTOPTION("enable_hypertable_compression"),
+ 										 "Enable hypertable compression functions",
+-										 &ts_guc_enable_hypertable_compression },
++										 true },
+ 
+ 	[FEATURE_CAGG] = { MAKE_EXTOPTION("enable_cagg_create"),
+ 					   "Enable creation of continuous aggregate",
+-					   &ts_guc_enable_cagg_create },
++					   true },
+ 
+ 	[FEATURE_POLICY] = { MAKE_EXTOPTION("enable_policy_create"),
+ 						 "Enable creation of policies and user-defined actions",
+-						 &ts_guc_enable_policy_create }
++						 true }
+ };
+ 
+ static void
+@@ -277,7 +273,7 @@
+ 	DefineCustomBoolVariable(flag->name,
+ 							 flag->description,
+ 							 NULL,
+-							 flag->enable,
++							 &flag->enable,
+ 							 true,
+ 							 flag_context,
+ 							 GUC_SUPERUSER_ONLY,
+@@ -290,7 +286,7 @@
+ ts_feature_flag_check(FeatureFlagType type)
+ {
+ 	FeatureFlag *flag = &ts_feature_flags[type];
+-	if (likely(*flag->enable))
++	if (likely(flag->enable))
+ 	{
+ 		return;
+ 	}
+--- a/src/loader/bgw_counter.c
++++ b/src/loader/bgw_counter.c
+@@ -20,7 +20,7 @@
+ 
+ #define BGW_COUNTER_STATE_NAME "ts_bgw_counter_state"
+ 
+-int ts_guc_max_background_workers = 16;
++int ts_guc_max_background_workers = 0;
+ 
+ /*
+  * We need a bit of shared state here to deal with keeping track of the total
+--- a/src/loader/loader.c
++++ b/src/loader/loader.c
+@@ -762,8 +762,8 @@
+ 
+ 	elog(INFO, "timescaledb loaded");
+ 
++	ts_bgw_counter_setup_gucs();
+ 	ts_bgw_cluster_launcher_init();
+-	ts_bgw_counter_setup_gucs();
+ 	ts_bgw_interface_register_api_version();
+ 
+ 	/* This is a safety-valve variable to prevent loading the full extension */
+--- a/src/loader/bgw_launcher.c
++++ b/src/loader/bgw_launcher.c
+@@ -300,8 +300,8 @@
+ 							/* assign_hook= */ NULL,
+ 							/* show_hook= */ NULL);
+ 
+-	/* No schedulers run during pg_upgrade, so skip the launcher too. */
+-	if (IsBinaryUpgrade)
++	/* Skip registration when background work is disabled. */
++	if (IsBinaryUpgrade || ts_guc_max_background_workers == 0)
+ 	{
+ 		return;
+ 	}
+--- a/src/loader/bgw_interface.c
++++ b/src/loader/bgw_interface.c
+@@ -33,7 +33,7 @@
+  * superuser to database owner. Older loaders enforce the superuser check but
+  * stay compatible, so the minimum is unchanged.
+  */
+-const int32 ts_bgw_loader_api_version = 7;
++static const int32 ts_bgw_loader_api_version = 7;
+ 
+ TS_FUNCTION_INFO_V1(ts_bgw_worker_reserve);
+ TS_FUNCTION_INFO_V1(ts_bgw_worker_release);
+--- a/src/loader/bgw_interface.h
++++ b/src/loader/bgw_interface.h
+@@ -8,4 +8,3 @@
+ #include <postgres.h>
+ 
+ extern void ts_bgw_interface_register_api_version(void);
+-extern const int32 ts_bgw_loader_api_version;

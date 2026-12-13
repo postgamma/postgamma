@@ -14,7 +14,8 @@ import sys
 
 from wasm_kernel import prepare
 from wasm_source import source_tree
-from wasm_contrib import CONTRIB, selection
+from contrib_modules import CONTRIB, STATIC_EXTENSIONS
+from wasm_contrib import selection
 from wasm_toolchain import (WasmError, configuration, digest, fingerprint, read_json,
                             run, run_id, write_json, capture)
 
@@ -26,6 +27,8 @@ NODE_RECURSION_NOINLINE = ("_out*", "_read*", "_copy*", "_equal*", "_jumble*",
 
 def target_static_modules(document, selected, major, candidate=False):
     from bundle_embedded_static_modules import validate_manifest
+    if "timescaledb" in selected:
+        selected = (*selected, "timescaledb_versioned")
     manifest = copy.deepcopy(document)
     manifest["modules"] = [m for m in manifest["modules"] if m["id"] in selected]
     manifest = validate_manifest(manifest)
@@ -55,7 +58,21 @@ def source_snapshot(root: Path, extensions=()):
     if "pgvector" in extensions:
         for name in ("extensions/pgvector", "third_party/pgvector"):
             result[name] = tree_hashes(root / name)
-    if any(name in CONTRIB for name in extensions):
+    if "pgmq" in extensions:
+        from package_pgmq import resources
+        _, entries = resources(root)
+        result["third_party/pgmq"] = {name: digest(path) for name, path in entries.items()}
+        result["third_party/pgmq"]["LICENSE"] = digest(root / "third_party/pgmq/LICENSE")
+    if "timescaledb" in extensions:
+        result["extensions/timescaledb"] = tree_hashes(root / "extensions/timescaledb")
+        for name in ("src", "sql", "cmake"):
+            result["third_party/timescaledb/" + name] = tree_hashes(root / "third_party/timescaledb" / name)
+        for filename in ("LICENSE", "LICENSE-APACHE", "NOTICE", "version.config", "timescaledb.control.in"):
+            path = root / "third_party/timescaledb" / filename
+            result[str(path.relative_to(root))] = digest(path)
+    if "pg_hint_plan" in extensions:
+        result["third_party/pg_hint_plan"] = tree_hashes(root / "third_party/pg_hint_plan")
+    if any(name in STATIC_EXTENSIONS for name in extensions):
         result['extensions/wasm-contrib'] = tree_hashes(root / 'extensions/wasm-contrib')
         for name in extensions:
             if name in CONTRIB: result['postgres/contrib/' + name] = tree_hashes(root / 'postgres/contrib' / name)
@@ -94,6 +111,7 @@ class Builder:
         self.flags = ["-pthread", f"-sSUPPORT_LONGJMP={longjmp}",
                       *self.inputs["profile"]["modes"][config.mode],
                       f"-ffile-prefix-map={self.root}=postgamma-source",
+                      f"-ffile-prefix-map={config.build}=postgamma-build",
                       f"-ffile-prefix-map={config.sdk}=emscripten-sdk", "-fdebug-compilation-dir=.",
                       "-fno-strict-aliasing", "-fwrapv",
                       "-D_GNU_SOURCE", "-DEXEC_BACKEND", "-DWAIT_USE_POLL",
@@ -456,8 +474,8 @@ class Builder:
 
     def modules(self):
         from bundle_embedded_static_modules import render_facts
-        document = read_json(self.root / "manifests/extensions/embedded-static.json")
-        document['modules'] += read_json(self.root / 'manifests/extensions/wasm-contrib.json')['modules']
+        from contrib_modules import static_manifest
+        document = static_manifest(self.root, (name for name in self.extensions if name in (*STATIC_EXTENSIONS, "timescaledb")))
         manifest = target_static_modules(document,
             ("dict_snowball", "plpgsql", "utf8_and_iso8859_1", *self.extensions), int(self.postgres_major), self.candidate_probe)
         facts = render_facts(manifest)
@@ -482,7 +500,7 @@ class Builder:
                 from wasm_pgvector import build
                 build(self, module)
                 continue
-            if name in CONTRIB:
+            if name in (*STATIC_EXTENSIONS, "timescaledb", "timescaledb_versioned"):
                 from wasm_contrib import build
                 build(self, module)
                 continue
@@ -572,6 +590,12 @@ class Builder:
             target = share / "licenses/pgvector-LICENSE"
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(self.root / "third_party/pgvector/LICENSE", target)
+        if "timescaledb" in self.extensions:
+            from timescaledb import install
+            install(self.root, share)
+        if "pgmq" in self.extensions:
+            from package_pgmq import install
+            install(self.root, share)
         receipt = read_json(self.directory / "reports/capture.json")
         captured = read_json(Path(receipt["run_report"]))
         zic = Path(captured["configure"]["host_zic"])

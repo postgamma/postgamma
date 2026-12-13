@@ -304,9 +304,9 @@ make source-init
 make doctor-native
 ```
 
-Both PostgreSQL and pgvector are pinned Git submodules. This command populates
-`postgres/` and `third_party/pgvector/` together. PostgreSQL uses its official
-Git server by default; a checkout can select its GitHub mirror with:
+This command populates the PostgreSQL, pgvector, PGMQ and pg_hint_plan
+submodules at the commits recorded by the checkout. PostgreSQL uses its
+official Git server by default. To select its GitHub mirror, run
 
 ```bash
 make source-init PG_REPOSITORY=https://github.com/postgres/postgres.git

@@ -41,11 +41,15 @@ def startup(config, longjmp: str, action: str, scenario: str, extensions=()) -> 
         if scenario == "pglite":
             sources += [(str(p.relative_to(config.root)), "pglite-tests/" + p.with_suffix(".js").name)
                         for p in sorted((config.root / "tests/wasm/pglite").glob("*.ts"))]
-        report["harness_sources"] = {source: digest(config.root / source) for source, _ in sources}
+        fixtures = [(str(path.relative_to(config.root)), "tests/" + path.name)
+                    for path in sorted((config.root / "tests/extensions").glob("pg19-*.sql"))]
+        report["harness_sources"] = {source: digest(config.root / source) for source, _ in [*sources, *fixtures]}
         for source, target in sources:
             run([builder.tools["node"], str(config.root / "buildsys/wasm_typescript.mjs"),
                  str(config.root / source), str(site / target)],
                 builder.current / "typescript.log", builder.env, config.root)
+        for source, target in fixtures:
+            (site / target).write_bytes((config.root / source).read_bytes())
         (site / "sql.html").write_bytes((config.root / "tests/wasm/sql/sql.html").read_bytes())
         (site / "recovery.html").write_bytes((config.root / "tests/wasm/storage/recovery.html").read_bytes())
         (site / "multitab.html").write_bytes((config.root / "tests/wasm/storage/multitab.html").read_bytes())
@@ -58,7 +62,7 @@ def startup(config, longjmp: str, action: str, scenario: str, extensions=()) -> 
              "tests/wasm/browser/diagnostics.mjs")})
         report["link_report"] = str(builder.current / "report.json")
         report["harness"] = {name: digest(site / name)
-                             for name in (*[target for _, target in sources], "sql.html", "recovery.html", "multitab.html", "multitab-empty.html", "vector-search.html", "src/protocol/limits.js", "src/loader/identity.js", "postgamma.assets.json")}
+                             for name in (*[target for _, target in [*sources, *fixtures]], "sql.html", "recovery.html", "multitab.html", "multitab-empty.html", "vector-search.html", "src/protocol/limits.js", "src/loader/identity.js", "postgamma.assets.json")}
         if scenario == "pglite":
             for source, target in (("index.html", "pglite.html"), ("cases.json", "pglite-tests/cases.json")):
                 origin = config.root / "tests/wasm/pglite" / source
